@@ -10,6 +10,8 @@
  * 5. Разместите index.html на любом сайте или сервере (например, во внутренней сети).
  *    Работники открывают ссылку, результаты появляются на листе «Результаты»,
  *    а вкладка «Рейтинг» на странице открывается по ключу руководителя.
+ *    Засчитывается только первая попытка работника (по ФИО); повторные строки
+ *    сохраняются в таблице, но в рейтинге помечаются как не засчитанные.
  */
 const SHEET_NAME = 'Результаты';
 const LEADER_KEY = 'ЗАМЕНИТЕ-НА-СВОЙ-КЛЮЧ';
@@ -46,7 +48,16 @@ function doPost(e) {
   } catch (err) { return out_({ ok: false, error: String(err) }); }
 }
 
+function norm_(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/ё/g, 'е'); }
+
 function doGet(e) {
+  // Проверка, проходил ли работник тест (одна попытка на работника)
+  if (e.parameter.action === 'check') {
+    const k = norm_(e.parameter.fio);
+    const v = sheet_().getDataRange().getValues(); v.shift();
+    const rows = v.filter(r => norm_(String(r[2]).replace(/^'/, '')) === k).sort((a, b) => new Date(a[1]) - new Date(b[1]));
+    return out_(rows.length ? { ok: true, exists: true, at: new Date(rows[0][1]).toISOString(), pct: rows[0][7] } : { ok: true, exists: false });
+  }
   if ((e.parameter.key || '') !== LEADER_KEY) return out_({ ok: false, error: 'key' });
   const v = sheet_().getDataRange().getValues();
   v.shift();
