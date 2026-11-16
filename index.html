@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест по Правилам безопасности ОПЧС</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one narrow working column; header band carries the red-white signal marking (п. 200) */
+:root {
+  --bg: #eef0f3;
+  --surface: #ffffff;
+  --ink: #17202c;
+  --muted: #5a6574;
+  --line: #d6dbe2;
+  --accent: #c8102e;
+  --head: #1b2a40;
+  --head-ink: #ffffff;
+  --ok: #1d7a48;
+  --ok-bg: #e4f3ea;
+  --bad: #b3261e;
+  --bad-bg: #fbe7e5;
+  --warn: #9a6a00;
+  --sig-y: #f2c200;
+  --soft: #f5f6f8;
+  --font-d: "IBM Plex Sans Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-b: "Golos Text", "Segoe UI", Roboto, Arial, sans-serif;
+  /* scene colors */
+  --sc-wall: #e9e4da; --sc-floor: #c9b89c; --sc-wood: #9b7653; --sc-metal: #8d97a3;
+  --sc-cloth: #4b4f3a; --sc-glass: #cfe3f2; --sc-grass: #cfe0bf; --sc-road: #6f747b;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141b; --surface: #171e28; --ink: #e6eaf0; --muted: #9aa6b5; --line: #2b3545;
+    --accent: #ff5468; --head: #121a26; --head-ink: #f2f4f7;
+    --ok: #5fd08f; --ok-bg: #16301f; --bad: #ff8a80; --bad-bg: #3a1a1a; --warn: #e3b341; --soft: #1d2531;
+    --sc-wall: #39352e; --sc-floor: #5a4d3b; --sc-wood: #7a5c40; --sc-metal: #7d8793;
+    --sc-cloth: #6a6f52; --sc-glass: #3c5468; --sc-grass: #2f4329; --sc-road: #4a4f56;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141b; --surface: #171e28; --ink: #e6eaf0; --muted: #9aa6b5; --line: #2b3545;
+  --accent: #ff5468; --head: #121a26; --head-ink: #f2f4f7;
+  --ok: #5fd08f; --ok-bg: #16301f; --bad: #ff8a80; --bad-bg: #3a1a1a; --warn: #e3b341; --soft: #1d2531;
+  --sc-wall: #39352e; --sc-floor: #5a4d3b; --sc-wood: #7a5c40; --sc-metal: #7d8793;
+  --sc-cloth: #6a6f52; --sc-glass: #3c5468; --sc-grass: #2f4329; --sc-road: #4a4f56;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font-b); }
+h1, h2, h3 { font-family: var(--font-d); text-wrap: balance; margin: 0; line-height: 1.15; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--sig-y); outline-offset: 2px; }
+
+header.top { background: var(--head); color: var(--head-ink); }
+.top-in { max-width: 980px; margin: 0 auto; padding: 18px 16px 14px; display: flex; gap: 16px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+.top h1 { font-size: 26px; letter-spacing: .01em; }
+.top .doc { font-size: 13px; opacity: .78; margin-top: 4px; max-width: 60ch; }
+.stripe { height: 8px; background: repeating-linear-gradient(-45deg, #c8102e 0 14px, #ffffff 14px 28px); }
+nav.tabs { display: flex; gap: 6px; }
+nav.tabs button { background: transparent; border: 1px solid rgba(255,255,255,.35); color: var(--head-ink); border-radius: 6px; padding: 7px 14px; cursor: pointer; font-weight: 600; }
+nav.tabs button[aria-selected="true"] { background: var(--head-ink); color: var(--head); }
+
+main { max-width: 980px; margin: 0 auto; padding: 22px 16px 60px; display: grid; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+.narrow { max-width: 760px; width: 100%; margin: 0 auto; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .top h1 { font-size: 22px; } .card { padding: 16px; } }
+label.f { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+input[type=text], input[type=password], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+textarea { min-height: 70px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.btn { appearance: none; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 11px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.sm { padding: 7px 12px; font-size: 14px; }
+
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.facts div { background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.facts b { display: block; font: 700 22px var(--font-d); font-variant-numeric: tabular-nums; }
+.facts span { font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) { .facts { grid-template-columns: 1fr 1fr; } }
+.status { font-size: 13px; padding: 8px 12px; border-radius: 8px; background: var(--soft); color: var(--muted); }
+.status.ok { background: var(--ok-bg); color: var(--ok); }
+.status.warn { background: var(--soft); color: var(--warn); }
+
+/* Question */
+.qhead { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+.progress { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; margin: 10px 0 18px; }
+.progress i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+.chip.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.chip.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.qtitle { font-size: 21px; margin: 6px 0 8px; }
+.prompt { margin: 0 0 16px; max-width: 68ch; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--surface); text-align: left; width: 100%; }
+.opt:hover { border-color: var(--muted); }
+.opt.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.opt input { margin-top: 4px; accent-color: var(--accent); }
+.opt.locked { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-bg); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.qfoot { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+.hint { font-size: 13px; color: var(--muted); }
+
+.scene { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; background: var(--soft); }
+.scene-wrap { overflow-x: auto; }
+.scene text { font-family: var(--font-b); }
+.sc-wall { fill: var(--sc-wall); } .sc-floor { fill: var(--sc-floor); } .sc-wood { fill: var(--sc-wood); }
+.sc-metal { fill: var(--sc-metal); } .sc-cloth { fill: var(--sc-cloth); } .sc-glass { fill: var(--sc-glass); }
+.sc-edge { stroke: rgba(0,0,0,.35); stroke-width: 2; fill: none; }
+.sc-red { fill: #c8102e; } .sc-ylw { fill: #f2c200; } .sc-white { fill: #fff; }
+.sc-label { fill: var(--ink); font-size: 13px; text-anchor: middle; }
+.sc-cap { fill: var(--muted); font-size: 13px; font-weight: 600; }
+.sc-heat { stroke: #e2553b; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.hs { cursor: pointer; }
+.hs:hover { filter: brightness(1.08) drop-shadow(0 0 3px rgba(242,194,0,.9)); }
+.hs:focus { outline: none; }
+.hs:focus-visible { filter: drop-shadow(0 0 4px var(--sig-y)); }
+.mark-box { fill: rgba(200,16,46,.10); stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 5; pointer-events: none; }
+.mark-pin { fill: var(--accent); pointer-events: none; }
+.mark-pin-t { fill: #fff; font: 700 13px var(--font-b); text-anchor: middle; pointer-events: none; }
+.marked-list { display: flex; gap: 6px; flex-wrap: wrap; min-height: 28px; }
+
+.order-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.order-list li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.order-list .n { font: 700 18px var(--font-d); color: var(--accent); width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+.order-list .t { flex: 1; }
+.order-list button { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--line); background: var(--soft); cursor: pointer; }
+.order-list button:disabled { opacity: .3; cursor: default; }
+
+.match { display: grid; gap: 10px; }
+.match-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+@media (max-width: 560px) { .match-row { grid-template-columns: 1fr; } }
+.swatch { display: inline-block; width: 64px; height: 26px; border-radius: 4px; vertical-align: middle; margin-right: 10px; border: 1px solid var(--line); }
+.sw-rw { background: repeating-linear-gradient(-45deg, #c8102e 0 8px, #fff 8px 16px); }
+.sw-yb { background: repeating-linear-gradient(-45deg, #f2c200 0 8px, #111 8px 16px); }
+.sw-gw { background: repeating-linear-gradient(-45deg, #1d8a4e 0 8px, #fff 8px 16px); }
+
+.num-in { display: flex; gap: 10px; align-items: center; max-width: 280px; }
+.num-in input { font: 700 22px var(--font-d); text-align: center; }
+
+.step { border-left: 4px solid var(--line); padding: 4px 0 4px 16px; margin-bottom: 16px; }
+.step.done { border-left-color: var(--muted); }
+.step .sit { margin: 0 0 10px; }
+.fb { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 15px; }
+.fb.ok { background: var(--ok-bg); color: var(--ok); }
+.fb.bad { background: var(--bad-bg); color: var(--bad); }
+.fb b { display: block; }
+
+/* Results */
+.score-big { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.score-big .pct { font: 700 64px/1 var(--font-d); font-variant-numeric: tabular-nums; }
+.verdict { font: 700 22px var(--font-d); }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.review { display: grid; gap: 10px; }
+.rv { border: 1px solid var(--line); border-left: 4px solid var(--bad); border-radius: 8px; padding: 12px 14px; }
+.rv.ok { border-left-color: var(--ok); }
+.rv h3 { font-size: 16px; font-family: var(--font-b); font-weight: 600; margin-bottom: 4px; }
+.rv p { margin: 4px 0; font-size: 14px; }
+.ref { font-size: 13px; color: var(--muted); }
+.codebox { word-break: break-all; font: 12px/1.4 ui-monospace, Consolas, monospace; background: var(--soft); padding: 10px; border-radius: 6px; }
+
+/* Leader */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.tile b { display: block; font: 700 30px/1.1 var(--font-d); font-variant-numeric: tabular-nums; }
+.tile span { font-size: 13px; color: var(--muted); }
+@media (max-width: 720px) { .tiles { grid-template-columns: 1fr 1fr; } }
+.filters { display: grid; grid-template-columns: 2fr 1.5fr 1.5fr; gap: 10px; }
+@media (max-width: 720px) { .filters { grid-template-columns: 1fr; } }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.top3 td:first-child { color: var(--accent); font-weight: 700; }
+.bar { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; min-width: 80px; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.weak { display: grid; gap: 10px; }
+.weak-row { display: grid; grid-template-columns: 1fr 160px 52px; gap: 12px; align-items: center; font-size: 14px; }
+@media (max-width: 560px) { .weak-row { grid-template-columns: 1fr 70px 44px; } }
+.hidden { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>Проверка знаний Правил безопасности</h1>
+      <div class="doc">Правила безопасности в органах и подразделениях по чрезвычайным ситуациям (приказ МЧС № 200 от 16.06.2022 в редакции приказа № 333 от 28.10.2026).</div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Разделы">
+      <button type="button" id="tab-test" aria-selected="true">Тест</button>
+      <button type="button" id="tab-lead" aria-selected="false" class="hidden">Рейтинг</button>
+    </nav>
+  </div>
+  <div class="stripe" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section id="view-test"></section>
+  <section id="view-lead" class="hidden"></section>
+</main>
+
+<script>
+/* ===== Настройка для размещения вне Claude =====
+   Вставьте сюда адрес веб-приложения Google Apps Script (см. инструкцию),
+   чтобы результаты уходили в Google Таблицу руководителя. */
+const SHEETS_URL = "";
+const PASS_PCT = 80;
+
+/* ===== Рисунки ===== */
+function roomSvg() {
+  return `<svg class="scene" viewBox="0 0 760 400" role="group" aria-label="Комната отдыха дежурной смены">
+  <rect class="sc-wall" x="0" y="0" width="760" height="300"/>
+  <rect class="sc-floor" x="0" y="300" width="760" height="100"/>
+  <line class="sc-edge" x1="0" y1="300" x2="760" y2="300"/>
+  <text class="sc-cap" x="16" y="24">Комната отдыха дежурной смены (помещение с постоянным пребыванием людей)</text>
+  <g class="hs" data-obj="window" data-name="Окно" tabindex="0" role="button">
+    <rect class="sc-glass" x="40" y="60" width="130" height="100"/>
+    <rect class="sc-edge" x="40" y="60" width="130" height="100"/>
+    <line class="sc-edge" x1="105" y1="60" x2="105" y2="160"/><line class="sc-edge" x1="40" y1="110" x2="170" y2="110"/>
+  </g>
+  <g class="hs" data-obj="bed" data-name="Кровать" tabindex="0" role="button">
+    <rect class="sc-wood" x="20" y="262" width="180" height="16"/>
+    <rect fill="#6d86a8" x="20" y="240" width="180" height="24" rx="4"/>
+    <rect class="sc-white" x="26" y="230" width="46" height="16" rx="6"/>
+    <rect class="sc-wood" x="20" y="222" width="8" height="98"/><rect class="sc-wood" x="192" y="250" width="8" height="70"/>
+    <text class="sc-label" x="110" y="345">Кровать</text>
+  </g>
+  <g class="hs" data-obj="cab" data-name="Шкаф хранения СЗО с глухими дверцами" tabindex="0" role="button">
+    <rect class="sc-wood" x="230" y="80" width="120" height="220"/>
+    <line class="sc-edge" x1="290" y1="80" x2="290" y2="300"/>
+    <circle class="sc-metal" cx="282" cy="190" r="3.5"/><circle class="sc-metal" cx="298" cy="190" r="3.5"/>
+    <text class="sc-label" x="290" y="70">Шкаф хранения СЗО</text>
+    <text class="sc-label" x="290" y="320" style="font-size:12px">дверцы глухие, вентиляции нет</text>
+  </g>
+  <g class="hs" data-obj="table" data-name="Стол" tabindex="0" role="button">
+    <rect class="sc-wood" x="380" y="262" width="120" height="10"/>
+    <rect class="sc-wood" x="388" y="272" width="7" height="50"/><rect class="sc-wood" x="485" y="272" width="7" height="50"/>
+    <text class="sc-label" x="440" y="250">Стол</text>
+  </g>
+  <g class="hs" data-obj="ext" data-name="Огнетушитель" tabindex="0" role="button">
+    <rect class="sc-red" x="515" y="250" width="22" height="52" rx="6"/>
+    <rect class="sc-metal" x="520" y="240" width="12" height="12"/>
+    <text class="sc-label" x="520" y="345" style="font-size:12px">Огнетушитель</text>
+  </g>
+  <g class="hs" data-obj="dry" data-name="Сушильный шкаф СЗО (включён)" tabindex="0" role="button">
+    <rect class="sc-metal" x="565" y="100" width="95" height="200" rx="3"/>
+    <rect class="sc-edge" x="565" y="100" width="95" height="200" rx="3"/>
+    <rect fill="#2b2f36" x="575" y="112" width="30" height="12"/><circle fill="#3ad16b" cx="645" cy="118" r="4"/>
+    <path class="sc-heat" d="M585 90 q6 -10 0 -20 q-6 -10 0 -20"/><path class="sc-heat" d="M612 90 q6 -10 0 -20 q-6 -10 0 -20"/><path class="sc-heat" d="M639 90 q6 -10 0 -20 q-6 -10 0 -20"/>
+    <text class="sc-label" x="612" y="320">Сушильный</text><text class="sc-label" x="612" y="336">шкаф СЗО</text>
+  </g>
+  <g class="hs" data-obj="stack" data-name="Комплекты СЗО, сложенные стопкой" tabindex="0" role="button">
+    <rect class="sc-cloth" x="680" y="300" width="70" height="18" rx="3"/><rect class="sc-ylw" x="680" y="306" width="70" height="4"/>
+    <rect class="sc-cloth" x="683" y="282" width="66" height="18" rx="3"/><rect class="sc-ylw" x="683" y="288" width="66" height="4"/>
+    <rect class="sc-cloth" x="679" y="264" width="70" height="18" rx="3"/><rect class="sc-ylw" x="679" y="270" width="70" height="4"/>
+    <rect class="sc-cloth" x="684" y="246" width="64" height="18" rx="3"/><rect class="sc-ylw" x="684" y="252" width="64" height="4"/>
+    <rect class="sc-cloth" x="681" y="228" width="68" height="18" rx="3"/><rect class="sc-ylw" x="681" y="234" width="68" height="4"/>
+    <text class="sc-label" x="715" y="200">Комплекты</text><text class="sc-label" x="715" y="216">СЗО</text>
+  </g>
+  <g id="marks"></g>
+</svg>`;
+}
+
+function person(x, y, helmet, extra) {
+  // простая фигура: голова в точке (x, y)
+  return `<g ${extra || ""}>
+    <circle cx="${x}" cy="${y}" r="11" fill="#e8b48a"/>
+    ${helmet ? `<path d="M${x - 13} ${y - 2} a13 13 0 0 1 26 0 z" fill="#f2c200" stroke="#7a6100" stroke-width="1"/>` : `<path d="M${x - 11} ${y - 3} a11 11 0 0 1 22 0 z" fill="#4a3424"/>`}
+    <rect x="${x - 12}" y="${y + 12}" width="24" height="40" rx="6" fill="#2f3b52"/>
+    <rect x="${x - 11}" y="${y + 50}" width="9" height="34" fill="#2f3b52"/><rect x="${x + 2}" y="${y + 50}" width="9" height="34" fill="#2f3b52"/>
+  </g>`;
+}
+
+function garageSvg() {
+  return `<svg class="scene" viewBox="0 0 760 400" role="group" aria-label="Гараж пожарного аварийно-спасательного подразделения">
+  <rect class="sc-wall" x="0" y="0" width="760" height="300"/>
+  <rect fill="#b9bcc0" x="0" y="300" width="760" height="100"/>
+  <line class="sc-edge" x1="0" y1="300" x2="760" y2="300"/>
+  <text class="sc-cap" x="16" y="24">Гараж (вид сбоку). Ворота справа</text>
+  <rect fill="#8d6b4c" x="20" y="150" width="62" height="150"/><circle class="sc-metal" cx="72" cy="230" r="4"/>
+  <text x="12" y="124" font-size="12" fill="var(--ink)">Дверь из помещения</text>
+  <text x="12" y="139" font-size="12" fill="var(--ink)">дежурной смены</text>
+  <g class="hs" data-obj="carpet" data-name="Ковровая дорожка на пути движения по сигналу «Тревога»" tabindex="0" role="button">
+    <path d="M82 306 L300 306 L312 330 L70 330 Z" fill="#9c2f3a"/>
+    <path d="M90 312 L296 312 M86 324 L304 324" stroke="#e7c36a" stroke-width="2"/>
+    <text class="sc-label" x="190" y="352">Ковровая дорожка</text>
+  </g>
+  <g class="hs" data-obj="board" data-name="Надпись о порядке посадки по сигналу «Тревога»" tabindex="0" role="button">
+    <rect class="sc-white" x="110" y="60" width="150" height="56" stroke="#2f3b52" stroke-width="2"/>
+    <text x="185" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#2f3b52">ПОРЯДОК ПОСАДКИ</text>
+    <text x="185" y="100" text-anchor="middle" font-size="11" fill="#2f3b52">по сигналу «Тревога»</text>
+  </g>
+  <g class="hs" data-obj="fuel" data-name="Канистры с ГСМ у стены гаража" tabindex="0" role="button">
+    <rect fill="#c8102e" x="218" y="252" width="30" height="46" rx="3"/><rect fill="#c8102e" x="252" y="256" width="30" height="42" rx="3"/>
+    <rect class="sc-metal" x="224" y="244" width="10" height="9"/><rect class="sc-metal" x="258" y="248" width="10" height="9"/>
+    <text x="233" y="282" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">ГСМ</text>
+    <text class="sc-label" x="250" y="236" style="font-size:12px">Канистры 20 л</text>
+  </g>
+  <g class="hs" data-obj="rack" data-name="Стеллаж с СЗО в 0,8 м от ТС" tabindex="0" role="button">
+    <rect class="sc-wood" x="320" y="150" width="70" height="150"/>
+    <rect class="sc-cloth" x="328" y="160" width="54" height="40" rx="4"/><rect class="sc-ylw" x="328" y="178" width="54" height="4"/>
+    <rect class="sc-cloth" x="328" y="214" width="54" height="34" rx="4"/>
+    <rect fill="#f2c200" x="336" y="258" width="38" height="20" rx="8"/>
+    <text class="sc-label" x="355" y="140">Стеллаж СЗО</text>
+  </g>
+  <line x1="390" y1="282" x2="420" y2="282" stroke="var(--ink)" stroke-width="1.2"/>
+  <line x1="390" y1="276" x2="390" y2="288" stroke="var(--ink)" stroke-width="1.2"/><line x1="420" y1="276" x2="420" y2="288" stroke="var(--ink)" stroke-width="1.2"/>
+  <text x="405" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">0,8 м</text>
+  <g class="hs" data-obj="truck" data-name="Пожарный автомобиль" tabindex="0" role="button">
+    <rect class="sc-red" x="420" y="170" width="200" height="110" rx="4"/>
+    <rect class="sc-white" x="430" y="210" width="180" height="8"/>
+    <circle cx="460" cy="285" r="20" fill="#222"/><circle cx="580" cy="285" r="20" fill="#222"/>
+    <circle cx="460" cy="285" r="8" class="sc-metal"/><circle cx="580" cy="285" r="8" class="sc-metal"/>
+  </g>
+  <g class="hs" data-obj="cabin" data-name="Работник отдыхает в кабине ТС" tabindex="0" role="button">
+    <rect class="sc-red" x="620" y="190" width="70" height="90" rx="6"/>
+    <rect class="sc-glass" x="632" y="200" width="46" height="34" rx="3"/>
+    <circle cx="650" cy="222" r="9" fill="#e8b48a"/><path d="M641 219 a9 9 0 0 1 18 0 z" fill="#4a3424"/>
+    <text x="668" y="196" font-size="14" font-weight="700" fill="#2f3b52">z z</text>
+    <circle cx="660" cy="285" r="20" fill="#222"/><circle cx="660" cy="285" r="8" class="sc-metal"/>
+    <text class="sc-label" x="655" y="170" style="font-size:12px">В кабине — работник</text>
+    <text class="sc-label" x="655" y="184" style="font-size:12px">(отдыхает)</text>
+  </g>
+  <g class="hs" data-obj="chock" data-name="Противооткатные упоры под колёсами" tabindex="0" role="button">
+    <path d="M490 305 l18 0 l0 -14 z" fill="#f2c200" stroke="#7a6100"/><path d="M548 305 l-18 0 l0 -14 z" fill="#f2c200" stroke="#7a6100"/>
+    <text class="sc-label" x="519" y="330" style="font-size:12px">Упоры</text>
+  </g>
+  <g class="hs" data-obj="mirror" data-name="Зеркало у ворот" tabindex="0" role="button">
+    <circle cx="728" cy="90" r="22" fill="#cfe3f2" stroke="#555" stroke-width="3"/>
+    <text class="sc-label" x="722" y="130" style="font-size:12px">Зеркало</text>
+  </g>
+  <g id="marks"></g>
+</svg>`;
+}
+
+function pitSvg() {
+  return `<svg class="scene" viewBox="0 0 760 400" role="group" aria-label="Пост технического обслуживания с осмотровой канавой">
+  <rect class="sc-wall" x="0" y="0" width="760" height="200"/>
+  <rect fill="#b9bcc0" x="0" y="200" width="760" height="200"/>
+  <rect fill="#eef1f3" x="150" y="200" width="470" height="170"/>
+  <rect class="sc-edge" x="150" y="200" width="470" height="170"/>
+  <text class="sc-cap" x="16" y="24">Осмотровая канава (разрез). ТС установлено на канаву</text>
+  <rect class="sc-red" x="230" y="96" width="300" height="80" rx="4"/>
+  <rect class="sc-red" x="530" y="110" width="70" height="66" rx="5"/><rect class="sc-glass" x="545" y="118" width="40" height="26"/>
+  <circle cx="275" cy="182" r="18" fill="#222"/><circle cx="560" cy="182" r="18" fill="#222"/>
+  <g class="hs" data-obj="entry" data-name="Вход в канаву с перилами и лестницей" tabindex="0" role="button">
+    <line x1="100" y1="200" x2="100" y2="140" stroke="#555" stroke-width="4"/><line x1="146" y1="200" x2="146" y2="140" stroke="#555" stroke-width="4"/>
+    <line x1="96" y1="142" x2="150" y2="142" stroke="#555" stroke-width="4"/>
+    <line x1="152" y1="205" x2="190" y2="365" stroke="#555" stroke-width="3"/><line x1="172" y1="205" x2="210" y2="365" stroke="#555" stroke-width="3"/>
+    <line x1="160" y1="240" x2="180" y2="240" stroke="#555" stroke-width="3"/><line x1="168" y1="275" x2="188" y2="275" stroke="#555" stroke-width="3"/><line x1="176" y1="310" x2="196" y2="310" stroke="#555" stroke-width="3"/><line x1="184" y1="345" x2="204" y2="345" stroke="#555" stroke-width="3"/>
+    <text class="sc-label" x="110" y="128" style="font-size:12px">Перила, лестница</text>
+  </g>
+  <g class="hs" data-obj="nohelmet" data-name="Работник в канаве без защитной каски" tabindex="0" role="button">
+    ${person(330, 262, false)}
+    <text class="sc-label" x="330" y="388" style="font-size:12px">Работник в канаве</text>
+  </g>
+  <g class="hs" data-obj="tool" data-name="Инструмент на краю канавы" tabindex="0" role="button">
+    <rect x="440" y="190" width="44" height="7" rx="3" class="sc-metal"/><rect x="480" y="186" width="10" height="14" rx="3" class="sc-metal"/>
+    <rect x="452" y="181" width="36" height="6" rx="3" fill="#c8102e"/>
+    <text class="sc-label" x="466" y="222" style="font-size:12px">Ключи на краю</text>
+  </g>
+  <g class="hs" data-obj="lamp" data-name="Светильник в нише канавы" tabindex="0" role="button">
+    <rect fill="#9aa3ad" x="592" y="250" width="28" height="30"/><circle cx="606" cy="265" r="8" fill="#ffe680"/>
+    <text class="sc-label" x="572" y="300" style="font-size:12px">Светильник в нише</text>
+  </g>
+  <g class="hs" data-obj="deck" data-name="Деревянный настил на дне канавы" tabindex="0" role="button">
+    <rect class="sc-wood" x="220" y="352" width="390" height="10"/>
+    ${[...Array(10)].map((_, i) => `<line x1="${232 + i * 38}" y1="352" x2="${232 + i * 38}" y2="362" stroke="#5a4130" stroke-width="2"/>`).join("")}
+  </g>
+  <g class="hs" data-obj="edge" data-name="Работник сидит на краю канавы рядом с ТС" tabindex="0" role="button">
+    <circle cx="660" cy="160" r="11" fill="#e8b48a"/><path d="M649 157 a11 11 0 0 1 22 0 z" fill="#4a3424"/>
+    <rect x="648" y="172" width="24" height="30" rx="6" fill="#2f3b52"/>
+    <rect x="626" y="194" width="30" height="9" fill="#2f3b52"/><rect x="622" y="194" width="9" height="36" fill="#2f3b52"/>
+    <text class="sc-label" x="690" y="246" style="font-size:12px">Работник</text><text class="sc-label" x="690" y="260" style="font-size:12px">на краю канавы</text>
+  </g>
+  <g id="marks"></g>
+</svg>`;
+}
+
+function pcSvg() {
+  return `<svg class="scene" viewBox="0 0 760 400" role="group" aria-label="Рабочее место диспетчера ЦОУ">
+  <rect class="sc-wall" x="0" y="0" width="760" height="310"/>
+  <rect class="sc-floor" x="0" y="310" width="760" height="90"/>
+  <line class="sc-edge" x1="0" y1="310" x2="760" y2="310"/>
+  <text class="sc-cap" x="16" y="24">Рабочее место диспетчера ЦОУ, смена идёт, оборудование включено</text>
+  <g class="hs" data-obj="blinds" data-name="Окно с регулируемыми жалюзи" tabindex="0" role="button">
+    <rect class="sc-glass" x="30" y="50" width="140" height="120"/>
+    ${[...Array(8)].map((_, i) => `<line x1="30" y1="${60 + i * 14}" x2="170" y2="${60 + i * 14}" stroke="#8a97a6" stroke-width="5"/>`).join("")}
+    <text class="sc-label" x="100" y="190" style="font-size:12px">Жалюзи</text>
+  </g>
+  <rect class="sc-wood" x="200" y="210" width="400" height="14"/>
+  <rect class="sc-wood" x="210" y="224" width="10" height="86"/><rect class="sc-wood" x="580" y="224" width="10" height="86"/>
+  <g class="hs" data-obj="wipe" data-name="Протирание пыли влажной тряпкой на включённом мониторе" tabindex="0" role="button">
+    <rect fill="#1f2630" x="330" y="90" width="170" height="104" rx="5"/>
+    <rect fill="#3b82c4" x="338" y="98" width="154" height="88"/>
+    <rect fill="#1f2630" x="405" y="194" width="20" height="16"/>
+    <path d="M470 120 q18 -6 26 8 q4 16 -12 22 q-16 2 -20 -12 z" fill="#7cc0d8" stroke="#2c6f86"/>
+    <path d="M480 152 v10 M488 150 v14" stroke="#2c6f86" stroke-width="2"/>
+    <text class="sc-label" x="415" y="80" style="font-size:12px">Влажная тряпка на включённом мониторе</text>
+  </g>
+  <g class="hs" data-obj="kbd" data-name="Клавиатура на столе" tabindex="0" role="button">
+    <rect fill="#3a3f47" x="350" y="200" width="130" height="10" rx="2"/>
+    <text class="sc-label" x="415" y="248" style="font-size:12px">Клавиатура</text>
+  </g>
+  <g class="hs" data-obj="lamp" data-name="Настольная лампа местного освещения" tabindex="0" role="button">
+    <rect class="sc-metal" x="540" y="200" width="36" height="10"/><line x1="558" y1="200" x2="540" y2="140" stroke="#8d97a3" stroke-width="5"/>
+    <path d="M520 140 l40 -10 l4 18 z" fill="#f2c200"/>
+    <text class="sc-label" x="560" y="120" style="font-size:12px">Лампа</text>
+  </g>
+  <g class="hs" data-obj="floorpc" data-name="Системный блок прямо на полу" tabindex="0" role="button">
+    <rect fill="#2b2f36" x="240" y="236" width="44" height="74" rx="3"/>
+    <circle fill="#3ad16b" cx="262" cy="250" r="3"/>
+    <text class="sc-label" x="262" y="336" style="font-size:12px">Системный блок</text>
+  </g>
+  <g class="hs" data-obj="cable" data-name="Кабель питания придавлен стопкой папок" tabindex="0" role="button">
+    <path d="M284 290 C 330 320, 420 300, 470 328 S 560 332, 640 300" fill="none" stroke="#111" stroke-width="4"/>
+    <rect fill="#2f6db5" x="440" y="312" width="70" height="14"/><rect fill="#c8102e" x="444" y="300" width="64" height="12"/><rect fill="#2a8a52" x="448" y="290" width="60" height="10"/>
+    <rect class="sc-white" x="636" y="280" width="26" height="30" stroke="#777"/>
+    <text class="sc-label" x="476" y="360" style="font-size:12px">Кабель под папками</text>
+  </g>
+  <g class="hs" data-obj="chair" data-name="Подъёмно-поворотное кресло" tabindex="0" role="button">
+    <rect fill="#2f3b52" x="640" y="150" width="60" height="70" rx="8"/><rect fill="#2f3b52" x="630" y="220" width="80" height="16" rx="6"/>
+    <line x1="670" y1="236" x2="670" y2="290" stroke="#555" stroke-width="6"/><line x1="640" y1="300" x2="700" y2="300" stroke="#555" stroke-width="6"/>
+    <text class="sc-label" x="670" y="140" style="font-size:12px">Кресло</text>
+  </g>
+  <g id="marks"></g>
+</svg>`;
+}
+
+function roadSvg() {
+  const tx = 610, k = 4;
+  const cones = [["А", 20], ["Б", 50], ["В", 120]];
+  let s = `<svg class="scene" viewBox="0 0 760 240" role="img" aria-label="Схема: пожарный автомобиль на трассе и три варианта расстановки конусов: А — 20 м, Б — 50 м, В — 120 м">
+  <rect fill="var(--sc-grass)" x="0" y="0" width="760" height="240"/>
+  <rect fill="var(--sc-road)" x="0" y="70" width="760" height="96"/>
+  <line x1="0" y1="118" x2="760" y2="118" stroke="#fff" stroke-width="3" stroke-dasharray="22 16"/>
+  <rect class="sc-white" x="16" y="10" width="92" height="44" rx="3" stroke="#222" stroke-width="2"/>
+  <text x="62" y="37" text-anchor="middle" font-size="13" fill="#222">Н. п.</text>
+  <line x1="18" y1="52" x2="106" y2="12" stroke="#c8102e" stroke-width="4"/>
+  <circle cx="140" cy="32" r="21" fill="#fff" stroke="#c8102e" stroke-width="6"/>
+  <text x="140" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#111">90</text>
+  <text x="172" y="28" font-size="13" fill="var(--ink)">выезд из населённого пункта,</text>
+  <text x="172" y="44" font-size="13" fill="var(--ink)">разрешённая скорость 90 км/ч</text>
+  <path d="M30 145 h60" stroke="#fff" stroke-width="3"/><path d="M90 145 l-10 -6 v12z" fill="#fff"/>
+  <rect class="sc-red" x="${tx}" y="126" width="88" height="32" rx="3"/>
+  <rect class="sc-red" x="${tx + 88}" y="130" width="26" height="28" rx="3"/>
+  <rect class="sc-glass" x="${tx + 96}" y="134" width="14" height="10"/>
+  <rect class="sc-ylw" x="${tx + 30}" y="121" width="12" height="5"/>
+  <text x="${tx + 44}" y="147" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">ТС ОПЧС</text>
+  <rect fill="#3a5f8f" x="726" y="88" width="30" height="20" rx="3" transform="rotate(18 741 98)"/>`;
+  cones.forEach(([L, m], i) => {
+    const x = tx - m * k;
+    s += `<path d="M${x} 160 l-7 0 l7 -16 l7 16z" fill="#ff7a1a" stroke="#fff" stroke-width="1"/>
+    <circle cx="${x}" cy="84" r="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="${x}" y="89" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)">${L}</text>
+    <line x1="${x}" y1="${180 + i * 18}" x2="${tx}" y2="${180 + i * 18}" stroke="var(--ink)" stroke-width="1.2"/>
+    <line x1="${x}" y1="${174 + i * 18}" x2="${x}" y2="${186 + i * 18}" stroke="var(--ink)" stroke-width="1.2"/>
+    <text x="${(x + tx) / 2}" y="${176 + i * 18}" text-anchor="middle" font-size="12" fill="var(--ink)">${L}: ${m} м</text>`;
+  });
+  s += `<line x1="${tx}" y1="172" x2="${tx}" y2="222" stroke="var(--ink)" stroke-width="1.2"/></svg>`;
+  return s;
+}
+
+function ladderSvg() {
+  const P = [["А", 88, "0,5 м"], ["Б", 80, "1,5 м"], ["В", 62, "3,5 м"]];
+  let s = `<svg class="scene" viewBox="0 0 720 250" role="img" aria-label="Три варианта установки трёхколенной лестницы: А — 0,5 м от стены, угол 88°; Б — 1,5 м, угол 80°; В — 3,5 м, угол 62°">`;
+  P.forEach(([L, deg, dist], i) => {
+    const ox = i * 240, g = 205, wx = ox + 175, len = 175;
+    const rad = deg * Math.PI / 180, off = len * Math.cos(rad), hgt = len * Math.sin(rad);
+    const bx = wx - off, ty = g - hgt;
+    s += `<rect x="${ox + 4}" y="4" width="232" height="242" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+    <text x="${ox + 20}" y="30" font-size="20" font-weight="700" fill="var(--accent)">${L}</text>
+    <rect x="${wx}" y="22" width="22" height="${g - 22}" fill="var(--sc-metal)"/>
+    <line x1="${ox + 14}" y1="${g}" x2="${ox + 226}" y2="${g}" stroke="var(--ink)" stroke-width="2"/>`;
+    const dx = 5;
+    s += `<line x1="${bx - dx}" y1="${g}" x2="${wx - dx}" y2="${ty}" stroke="#a0522d" stroke-width="3"/>
+    <line x1="${bx + dx}" y1="${g}" x2="${wx + dx - 3}" y2="${ty}" stroke="#a0522d" stroke-width="3"/>`;
+    for (let t = 0.08; t < 1; t += 0.08) {
+      const x = bx + (wx - bx) * t, y = g - hgt * t;
+      s += `<line x1="${x - dx}" y1="${y}" x2="${x + dx}" y2="${y}" stroke="#a0522d" stroke-width="2"/>`;
+    }
+    const r = 26, ax = bx + r * Math.cos(rad), ay = g - r * Math.sin(rad);
+    s += `<path d="M${bx + r} ${g} A ${r} ${r} 0 0 0 ${ax} ${ay}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <line x1="${bx + r - 6}" y1="${g - 10}" x2="${bx - 30}" y2="${g - 30}" stroke="var(--accent)" stroke-width="1"/>
+    <text x="${bx - 34}" y="${g - 30}" text-anchor="end" font-size="15" font-weight="700" fill="var(--ink)">${deg}°</text>
+    <line x1="${bx}" y1="${g + 16}" x2="${wx}" y2="${g + 16}" stroke="var(--ink)" stroke-width="1.2"/>
+    <line x1="${bx}" y1="${g + 10}" x2="${bx}" y2="${g + 22}" stroke="var(--ink)" stroke-width="1.2"/>
+    <line x1="${wx}" y1="${g + 10}" x2="${wx}" y2="${g + 22}" stroke="var(--ink)" stroke-width="1.2"/>
+    <text x="${Math.min(bx, wx - 30) - 6}" y="${g + 34}" font-size="13" fill="var(--ink)">${dist} от стены</text>`;
+  });
+  return s + `</svg>`;
+}
+
+/* ===== Банк заданий ===== */
+const HS_PROMPT = "Найдите на рисунке все нарушения Правил. Нажмите на каждый предмет или работника, где есть нарушение. Повторное нажатие снимает отметку.";
+const BANK_LIST = [
+  /* ---------- Общий блок ---------- */
+  { id: "q01", block: "general", type: "single", topic: "Сбор по сигналу «Тревога»", ref: "п. 209, гл. 15",
+    prompt: "В здании подразделения сохранился спусковой столб со второго этажа в гараж. Как с ним поступить?",
+    options: [
+      { id: "a", t: "Пользоваться им только по сигналу «Тревога»" },
+      { id: "b", t: "Пользоваться им при наличии страхующего мата внизу" },
+      { id: "c", t: "Пользоваться запрещено, доступ к столбу должен быть закрыт" },
+      { id: "d", t: "Пользоваться с разрешения начальника караула" } ],
+    correct: "c", explain: "Использование спусковых столбов в подразделениях запрещено, доступ к ним должен быть закрыт." },
+
+  { id: "q02", block: "general", type: "order", topic: "Посадка в ТС и выезд", ref: "пп. 210–211",
+    prompt: "Расположите действия дежурной смены при выезде по сигналу «Тревога» в правильной последовательности.",
+    items: [
+      "Занять места в ТС в порядке, установленном приказом начальника ОПЧС",
+      "Закрыть все двери кабины и дверцы (роллеты) отсеков кузова",
+      "Старший по должности убеждается, что посадка завершена, и подаёт команду на движение",
+      "Водитель начинает движение из гаража после полного открывания ворот" ],
+    explain: "Посадка считается законченной после занятия мест и закрытия всех дверей и отсеков; команду на движение подаёт старший, начинать движение до полного открывания ворот запрещено." },
+
+  { id: "q03", block: "general", type: "hotspot", topic: "Хранение и сушка СЗО", ref: "пп. 109, 111, гл. 9",
+    prompt: HS_PROMPT, svg: roomSvg, correct: ["cab", "dry", "stack"],
+    explain: "Сушильные шкафы запрещено размещать в помещениях с постоянным пребыванием людей (п. 109). Хранить СЗО стопкой (штабелем) и в непроветриваемых, невентилируемых шкафах запрещено (п. 111)." },
+
+  { id: "g07", block: "general", type: "hotspot", topic: "Гараж подразделения", ref: "пп. 63–64, 539",
+    prompt: HS_PROMPT, svg: garageSvg, correct: ["carpet", "fuel", "rack", "cabin"],
+    explain: "В гараже запрещены хранение ГСМ и отдых работников, в том числе в ТС (п. 63). Стеллажи с СЗО размещают не ближе 1,5 м от ТС (п. 64). Застилать коврами и дорожками полы на путях движения по сигналу «Тревога» запрещено (п. 539). Противооткатные упоры, зеркала у ворот и надпись о порядке посадки обязательны (пп. 57–59)." },
+
+  { id: "q12", block: "general", type: "match", topic: "Сигнальные цвета", ref: "пп. 197–198, гл. 14",
+    prompt: "Сопоставьте сигнальную разметку с её значением.",
+    pairs: [
+      { sw: "sw-rw", left: "Красный с белым", right: "Непосредственная опасность, аварийная или опасная ситуация" },
+      { sw: "sw-yb", left: "Жёлтый с чёрным", right: "Возможная опасность" },
+      { sw: "sw-gw", left: "Зелёный с белым", right: "Безопасность, безопасные условия" } ],
+    explain: "Красный с белым — непосредственная опасность; жёлтый с чёрным — возможная опасность; зелёный с белым — безопасность." },
+
+  { id: "q13", block: "general", type: "single", topic: "Взрывоопасные предметы", ref: "п. 521",
+    prompt: "При разборке завала обнаружен предмет, похожий на артиллерийский снаряд, диаметр корпуса около 120 мм. Каков минимальный радиус оцепления опасной зоны?",
+    options: [ { id: "a", t: "25 м" }, { id: "b", t: "50 м" }, { id: "c", t: "100 м" }, { id: "d", t: "Оцепление не требуется до прибытия сапёров" } ],
+    correct: "c", explain: "Не менее 50 м для предмета диаметром до 100 мм и не менее 100 м при диаметре свыше 100 мм." },
+
+  { id: "q14", block: "general", type: "multi", topic: "Взрывоопасные предметы", ref: "пп. 521–522",
+    prompt: "Что категорически запрещено при обнаружении взрывоопасного предмета? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Прикасаться к предмету" },
+      { id: "b", t: "Бросать в него какие-либо предметы" },
+      { id: "c", t: "Транспортировать его в безопасное место" },
+      { id: "d", t: "Находиться на удалении от предмета, но в зоне его визуальной видимости" },
+      { id: "e", t: "Организовать оцепление опасной зоны" } ],
+    correct: ["a", "b", "c"], explain: "Запрещено прикасаться, бросать предметы и транспортировать. Оцепление и наблюдение с безопасного расстояния, наоборот, обязательны." },
+
+  { id: "q18", block: "general", type: "single", topic: "Следование к месту вызова", ref: "п. 214",
+    prompt: "Что из перечисленного допускается во время движения ТС к месту вызова?",
+    options: [
+      { id: "a", t: "Стоять на подножке, чтобы быстрее приступить к работе" },
+      { id: "b", t: "Приоткрыть дверь кабины, чтобы осмотреть обстановку" },
+      { id: "c", t: "Находиться на надстройке ТС для наблюдения" },
+      { id: "d", t: "Ничего из перечисленного" } ],
+    correct: "d", explain: "Во время движения запрещено находиться на крыше (надстройке), стоять на подножках (кроме выполнения специальных работ), открывать двери кабины, высовываться и курить." },
+
+  { id: "g01", block: "general", type: "single", topic: "Обязанности работников", ref: "п. 31",
+    prompt: "Работник заступает на дежурные сутки в обручальном кольце и с массивной цепочкой на шее. Как оценить это по Правилам?",
+    options: [
+      { id: "a", t: "Допустимо, если украшения спрятаны под одежду" },
+      { id: "b", t: "Запрещено: при несении дежурной службы и участии в АСР нельзя носить ювелирные украшения и вещи, способные причинить вред" },
+      { id: "c", t: "Допустимо, запрет действует только на учебных занятиях" },
+      { id: "d", t: "Решает работник сам" } ],
+    correct: "b", explain: "Работникам, несущим дежурную службу и участвующим в АСР, запрещено носить ювелирные украшения и иные вещи, которые могут нанести вред жизни и здоровью." },
+
+  { id: "g02", block: "general", type: "multi", topic: "Аварийная ситуация", ref: "п. 35",
+    prompt: "Что обязан сделать работник при возникновении аварийной ситуации? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Немедленно прекратить выполнение работ" },
+      { id: "b", t: "При возможности отключить источник, вызвавший аварийную ситуацию" },
+      { id: "c", t: "Вывести работников из опасной зоны, если есть угроза их жизни и здоровью" },
+      { id: "d", t: "Немедленно сообщить непосредственному начальнику" },
+      { id: "e", t: "Закончить начатую операцию, чтобы не бросать работу на середине" },
+      { id: "f", t: "Не сообщать о случившемся, если пострадавших нет" } ],
+    correct: ["a", "b", "c", "d"], explain: "Работник обязан прекратить работы, по возможности отключить источник аварии, вывести людей из опасной зоны, сообщить в аварийную службу и начальнику, оказать первую помощь пострадавшим." },
+
+  { id: "g03", block: "general", type: "single", topic: "Действия при взрыве", ref: "п. 37",
+    prompt: "Рядом с местом работ произошёл взрыв. Как должен действовать работник?",
+    options: [
+      { id: "a", t: "Немедленно бежать в сторону от места взрыва" },
+      { id: "b", t: "Упасть на землю, желательно под прикрытие, закрыть голову руками, поджав под себя ноги" },
+      { id: "c", t: "Остаться стоять, чтобы оценить обстановку" },
+      { id: "d", t: "Укрыться в кабине ТС и закрыть окна" } ],
+    correct: "b", explain: "При взрыве нужно упасть на землю (по возможности под прикрытие: бордюр, ТС, сооружение), закрыть голову руками, поджав ноги. После взрыва осмотреться, проверить состояние своё и товарищей, доложить старшему." },
+
+  { id: "g04", block: "general", type: "number", topic: "Действия при пожаре", ref: "п. 36", unit: "",
+    prompt: "При возникновении пожара работник обязан незамедлительно сообщить о нём по телефону 101 или … (введите номер).",
+    answer: 112, explain: "Сообщить по телефону 101 или 112 либо непосредственно в пожарное аварийно-спасательное подразделение адрес и место пожара." },
+
+  { id: "g05", block: "general", type: "multi", topic: "Запреты для работников", ref: "п. 33",
+    prompt: "Что из перечисленного работнику запрещено? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Работать мотоинструментом с двигателем внутреннего сгорания в замкнутом пространстве без изолирующих СИЗОД" },
+      { id: "b", t: "Устранять неисправность при работающем оборудовании" },
+      { id: "c", t: "Снимать защитные ограждения с инструмента" },
+      { id: "d", t: "Передавать инструмент работнику, не допущенному к нему" },
+      { id: "e", t: "Сообщать начальнику о неисправности СИЗ" },
+      { id: "f", t: "Осматривать рабочую зону перед началом работ" } ],
+    correct: ["a", "b", "c", "d"], explain: "Всё перечисленное в первых четырёх вариантах прямо запрещено п. 33. Сообщать о неисправностях и осматривать рабочую зону, наоборот, обязанность работника (п. 32)." },
+
+  { id: "g06", block: "general", type: "single", topic: "Неисправность инструмента", ref: "п. 32",
+    prompt: "Во время работы гидравлическими ножницами вы заметили подтекание масла в соединении шланга. Ваши действия?",
+    options: [
+      { id: "a", t: "Доработать, а после работы сообщить о неисправности" },
+      { id: "b", t: "Прекратить работу с инструментом до устранения неисправности и сообщить непосредственному начальнику" },
+      { id: "c", t: "Подтянуть соединение, не отключая станцию" },
+      { id: "d", t: "Передать инструмент другому работнику" } ],
+    correct: "b", explain: "Работник обязан прекращать работу при обнаружении неисправностей до их устранения и сообщать о них начальнику. Устранять неисправность при работающем оборудовании запрещено (п. 33)." },
+
+  { id: "g09", block: "general", type: "number", topic: "Помещение дежурной смены", ref: "п. 70", unit: "°C",
+    prompt: "Температура воздуха в помещении дежурной смены должна быть не ниже … °C.",
+    answer: 18, explain: "В помещении дежурной смены температура воздуха должна быть не ниже 18 °C." },
+
+  { id: "g10", block: "general", type: "multi", topic: "Помещение дежурной смены", ref: "пп. 67–69",
+    prompt: "Что запрещено при устройстве помещения дежурной смены? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Санитарные узлы над помещением дежурной смены" },
+      { id: "b", t: "Проходы через помещение дежурной смены" },
+      { id: "c", t: "Остекление дверей" },
+      { id: "d", t: "Приточно-вытяжная вентиляция" },
+      { id: "e", t: "Резервные места для ночного отдыха на случай усиленного варианта службы" } ],
+    correct: ["a", "b", "c"], explain: "Запрещены санузлы над помещением, проходы через него и остекление дверей (п. 69). Вентиляция и резервные места, наоборот, обязательны (пп. 67–68)." },
+
+  /* ---------- Пожарный-спасатель, командир, начальник смены ---------- */
+  { id: "q05", block: "rescue", must: true, type: "scenario", topic: "Ситуация: пожар на 9 этаже", ref: "пп. 337–339",
+    prompt: "Пожар в квартире на 9 этаже жилого дома. В подъезде есть пассажирский лифт и лифт с режимом «перевозка пожарных подразделений». Вы командир отделения, звену нужно поднять ПТВ. Каждое решение влияет на развитие ситуации.",
+    steps: [
+      { sit: "Шаг 1. Как будете поднимать звено и ПТВ?",
+        options: [
+          { id: "a", t: "Пассажирским лифтом сразу на 9 этаж, так быстрее", fb: "Нарушение п. 337: при тушении пожаров на этажах использовать лифты для подъёма работников запрещено. Пассажирский лифт может остановиться в зоне задымления." },
+          { id: "b", t: "Лифтом «перевозка пожарных подразделений», если такое решение примет РТП", fb: "Верно. Такой лифт допускается использовать только по решению РТП (п. 338)." },
+          { id: "c", t: "Лифтом «перевозка пожарных подразделений» по своему решению как командира отделения", fb: "Неверно. Решение об использовании такого лифта принимает РТП (п. 338)." } ],
+        correct: "b" },
+      { sit: "Шаг 2. РТП разрешил использовать лифт «перевозка пожарных подразделений». До какого этажа можно на нём подняться?",
+        options: [
+          { id: "a", t: "До 9 этажа", fb: "Неверно. Подниматься на этаж пожара лифтом нельзя." },
+          { id: "b", t: "До 8 этажа", fb: "Неверно. Лифт используют для подъёма на 2 этажа ниже места пожара (зоны задымления)." },
+          { id: "c", t: "До 7 этажа", fb: "Верно. Подъём допускается на 2 этажа ниже места пожара или зоны задымления (п. 338)." },
+          { id: "d", t: "Только до 2 этажа", fb: "Неверно. Ограничение отсчитывается от этажа пожара: на 2 этажа ниже него." } ],
+        correct: "c" },
+      { sit: "Шаг 3. Что нужно обеспечить при использовании лифта?",
+        options: [
+          { id: "a", t: "Проверить безопасную работу лифта и оставить работника у лифта для управления им", fb: "Верно. Решение принимают после проверки безопасной работы лифта; при неисправностях лифт не используют (п. 339). У лифта обязательно находится работник для управления (п. 338)." },
+          { id: "b", t: "Отправить ПТВ лифтом без сопровождения, а звено поднять по лестнице", fb: "Неверно. У лифта должен находиться работник для управления им (п. 338)." },
+          { id: "c", t: "Зафиксировать двери лифта открытыми на этаже пожара", fb: "Неверно. Подъём на этаж пожара лифтом не допускается, а у лифта должен находиться работник для управления им." } ],
+        correct: "a" } ],
+    explain: "Обычные лифты использовать нельзя. Лифт «перевозка пожарных подразделений» или пожарный лифт используют по решению РТП после проверки исправности, на 2 этажа ниже места пожара, с работником у лифта." },
+
+  { id: "q04", block: "rescue", type: "multi", topic: "Работа со стволом", ref: "п. 341",
+    prompt: "В каких случаях допускается оставить пожарный ствол без надзора? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Спасение людей" },
+      { id: "b", t: "Подача единого сигнала опасности" },
+      { id: "c", t: "Ухудшение самочувствия и необходимость выхода в безопасную зону" },
+      { id: "d", t: "Использование рукавной линии как средства ориентирования" },
+      { id: "e", t: "Подача ОВ прекращена, ствол перекрыт" },
+      { id: "f", t: "Короткий отдых звена, пока горение ослабло" } ],
+    correct: ["a", "b", "c", "d"],
+    explain: "Ствол запрещено оставлять без надзора даже после прекращения подачи ОВ. Исключения перечислены в п. 341: спасение людей, единый сигнал опасности, рукавная линия как средство ориентирования, ухудшение самочувствия, а также выполнение боевой задачи без угрозы для жизни и здоровья." },
+
+  { id: "q08", block: "rescue", type: "imgchoice", topic: "Трёхколенная лестница", ref: "п. 914, гл. 61",
+    prompt: "На каком рисунке трёхколенная лестница (Л-3К) установлена правильно?",
+    svg: ladderSvg, options: [ { id: "a", t: "А" }, { id: "b", t: "Б" }, { id: "c", t: "В" } ],
+    correct: "b", explain: "Л-3К устанавливают на расстоянии не менее 1,5 м от стены с углом наклона полностью выдвинутой лестницы 80°." },
+
+  { id: "q09", block: "rescue", type: "multi", topic: "Спуск в колодец", ref: "пп. 497–498",
+    prompt: "Нужно спуститься в колодец технических коммуникаций. Лестницы в колодце нет, видимость плохая. Что обязательно? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "СИЗ" },
+      { id: "b", t: "Страховочная верёвка" },
+      { id: "c", t: "Рабочая (спусковая) верёвка" },
+      { id: "d", t: "Средства освещения" },
+      { id: "e", t: "Средства связи" },
+      { id: "f", t: "Открыть люк стальным ломом без смазки, если в колодце может быть газ" } ],
+    correct: ["a", "b", "c", "d", "e"],
+    explain: "Без СИЗ, страховочной и рабочей верёвки (при отсутствии лестницы), средств освещения и связи спускаться запрещено. Люки колодцев, где возможны взрывоопасные газы, открывают инструментом из цветного металла, а инструмент из чёрного металла обильно смазывают." },
+
+  { id: "q10", block: "rescue", type: "number", topic: "Работа в подземных сооружениях", ref: "п. 499", unit: "чел.",
+    prompt: "Работу в подземном сооружении или резервуаре выполняет группа не менее чем из … работников (обычное, не малочисленное подразделение).",
+    answer: 3, explain: "Один работает внутри, второй наблюдает, третий на поверхности вместе с наблюдающим оказывает помощь. Малочисленное подразделение может работать вдвоём при треноге с лебёдкой или ручной лестнице и узле Гарда." },
+
+  { id: "q11", block: "rescue", type: "single", topic: "Работа в подземных сооружениях", ref: "п. 500",
+    prompt: "Вы наблюдающий: ваш товарищ работает внутри резервуара. РТП просит вас ненадолго помочь перекатать рукав. Как поступить?",
+    options: [
+      { id: "a", t: "Помочь, если отойти не дальше 10 м" },
+      { id: "b", t: "Помочь, предупредив работающего по радиостанции" },
+      { id: "c", t: "Продолжать наблюдение и доложить, что отвлекаться нельзя, пока работающий не поднимется на поверхность" },
+      { id: "d", t: "Передать наблюдение водителю ТС и помочь" } ],
+    correct: "c", explain: "Отвлекать наблюдающего на другие работы запрещено до тех пор, пока работающий не поднимется на поверхность." },
+
+  { id: "q15", block: "rescue", type: "single", topic: "Электробезопасность на пожаре", ref: "п. 366",
+    prompt: "Утверждение: «Провода, обнаруженные на месте пожара, считаются обесточенными, пока не установлено обратное». Верно ли это?",
+    options: [ { id: "a", t: "Верно" }, { id: "b", t: "Неверно" } ], fixed: true,
+    correct: "b", explain: "Наоборот: обнаруженные провода считаются находящимися под напряжением, пока не установлено, что они обесточены." },
+
+  { id: "q16", block: "rescue", type: "number", topic: "Электробезопасность на пожаре", ref: "п. 366", unit: "м",
+    prompt: "Работы вблизи воздушных линий электропередачи до 1 кВ допускаются, если расстояние по воздуху от инструмента и частей тела до ближайшего провода под напряжением не менее … м.",
+    answer: 2, explain: "Не менее 2 м." },
+
+  { id: "q17", block: "rescue", type: "single", topic: "Пожар электромобиля", ref: "п. 365",
+    prompt: "На каком расстоянии от горящего электромобиля устанавливают ТС ОПЧС?",
+    options: [ { id: "a", t: "Не менее 10 м" }, { id: "b", t: "Не менее 20 м" }, { id: "c", t: "Не менее 40 м" }, { id: "d", t: "Не менее 100 м" } ],
+    correct: "c", explain: "ТС устанавливают не менее чем в 40 м. При развившемся пожаре или признаках повреждения тяговой батареи позиция ствольщика не ближе 10 м, по возможности из-за укрытия." },
+
+  { id: "r01", block: "rescue", type: "single", topic: "Вскрытие проёмов при пожаре", ref: "п. 331",
+    prompt: "Звено ГДЗС работает в горящем помещении. Снаружи предлагают выбить соседнее окно, чтобы «добавить воздуха». Допустимо ли это до ликвидации пожара?",
+    options: [
+      { id: "a", t: "Да, это улучшит видимость звену" },
+      { id: "b", t: "Нет: вскрывать проёмы в горящее помещение, где находятся работники, запрещено, кроме уже используемых ими и случаев, предусмотренных п. 331" },
+      { id: "c", t: "Да, если звено предупредить по радиостанции" },
+      { id: "d", t: "Да, если окно находится на противоположной стороне" } ],
+    correct: "b", explain: "Во избежание выброса пламени и резкого возобновления горения запрещено до ликвидации пожара вскрывать или открывать оконные и дверные проёмы в горящее помещение, где находятся работники." },
+
+  { id: "r02", block: "rescue", type: "multi", topic: "Работа на высоте", ref: "п. 336",
+    prompt: "Какие требования относятся к работе на высоте при тушении пожара? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Работать на ручной лестнице только после закрепления карабином или ленточным стропом за ступеньку" },
+      { id: "b", t: "Обеспечивать постоянную страховку ручной пожарной лестницы" },
+      { id: "c", t: "Инструмент закреплять за лестницу отдельной петлёй (стропом) или верёвкой" },
+      { id: "d", t: "Крепить спасательную верёвку на кровле за ограждающие конструкции крыши" },
+      { id: "e", t: "Работать со стволом на покрытии в одиночку, если струя небольшая" } ],
+    correct: ["a", "b", "c"], explain: "Крепление спасательной верёвки за ограждающие конструкции крыши запрещено; крепят за жёсткие элементы здания. Работу со стволом на высотах и покрытиях ведут не менее двух работников." },
+
+  { id: "r03", block: "rescue", type: "number", topic: "Работа на высоте", ref: "п. 336", unit: "чел.",
+    prompt: "Работу со стволом на высотах и покрытиях должны осуществлять не менее … работников.",
+    answer: 2, explain: "Не менее двух работников: ствольщик и подствольщик." },
+
+  { id: "r04", block: "rescue", type: "single", topic: "Ручные пожарные лестницы", ref: "п. 335",
+    prompt: "Нужно переставить ручную пожарную лестницу на новую позицию, а по ней уже поднялся работник. Когда это можно сделать?",
+    options: [
+      { id: "a", t: "В любой момент, если лестница мешает" },
+      { id: "b", t: "Только после того, как поднявшийся работник извещён и ему указаны пути возвращения или перехода на другую позицию" },
+      { id: "c", t: "Только по команде диспетчера ЦОУ" },
+      { id: "d", t: "Через 10 минут после подъёма работника" } ],
+    correct: "b", explain: "Перестановка лестницы производится только после того, как поднявшийся работник извещён и ему указаны пути возвращения или перехода." },
+
+  { id: "r05", block: "rescue", type: "multi", topic: "Насосы, рукава, стволы", ref: "пп. 945, 947",
+    prompt: "Что запрещено при работе с насосами, рукавами и стволами? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Устанавливать пенный насадок на ствол во время подачи ОВ" },
+      { id: "b", t: "Подтягивать резьбовые соединения на стволе под давлением" },
+      { id: "c", t: "Оставлять органы управления насосом без контроля при его работе" },
+      { id: "d", t: "Применять стволы вблизи открытых ЛЭП в радиусе действия сплошной струи" },
+      { id: "e", t: "Надёжно удерживать ствол к моменту пуска ОВ в рукавную линию" } ],
+    correct: ["a", "b", "c", "d"], explain: "Первые четыре действия запрещены п. 947. Надёжно удерживать ствол к моменту пуска ОВ, наоборот, обязательно (п. 945)." },
+
+  { id: "r06", block: "rescue", type: "single", topic: "Опасные конструкции", ref: "п. 333",
+    prompt: "При тушении пожара на складе часть покрытия обвисла, рядом идёт горение. Можно ли звену работать на этом участке?",
+    options: [
+      { id: "a", t: "Можно, если работать быстро" },
+      { id: "b", t: "Можно, если закрепиться спасательной верёвкой" },
+      { id: "c", t: "Нельзя: находиться на обвисших покрытиях и конструкциях, потерявших несущую способность, запрещено" },
+      { id: "d", t: "Можно только командиру отделения" } ],
+    correct: "c", explain: "Запрещено находиться на обвисших покрытиях, участках перекрытий с признаками горения и конструкциях после длительного теплового воздействия." },
+
+  /* ---------- Водитель ---------- */
+  { id: "d08", block: "driver", must: true, type: "scenario", topic: "Ситуация: ночной вызов на ДТП", ref: "пп. 216, 218, 219",
+    prompt: "Ночь, туман. Вы водитель АЦ, расчёт выезжает на ДТП в городе. Каждое решение влияет на развитие ситуации.",
+    steps: [
+      { sit: "Шаг 1. Чтобы подъехать ближе, нужно сдать задним ходом через узкий двор. Ваши действия?",
+        options: [
+          { id: "a", t: "Сдать задним ходом по зеркалам, включив звуковой сигнал", fb: "Неверно. При движении задним ходом и ограниченной обзорности водитель обязан прибегнуть к помощи работников дежурной смены (п. 216)." },
+          { id: "b", t: "Попросить работника дежурной смены сигнализировать о складывающейся ситуации и двигаться по его сигналам", fb: "Верно. Так требует п. 216." },
+          { id: "c", t: "Ехать медленно, расчёт следит из окон кабины", fb: "Неверно. Нужен работник, который сигнализирует водителю о ситуации в направлении движения (п. 216)." } ],
+        correct: "b" },
+      { sit: "Шаг 2. РТП указал работать на проезжей части. На каком минимальном расстоянии от ТС обозначить границы места работ конусами и фонарями (населённый пункт)?",
+        options: [
+          { id: "a", t: "10 м", fb: "Неверно. В населённом пункте — не менее 20 м." },
+          { id: "b", t: "20 м", fb: "Верно. В населённом пункте — не менее 20 м от ТС (п. 218)." },
+          { id: "c", t: "50 м", fb: "Это норматив для работ вне населённого пункта. В городе — не менее 20 м." } ],
+        correct: "b" },
+      { sit: "Шаг 3. Туман и темнота. Что дополнительно нужно сделать на стоящем ТС?",
+        options: [
+          { id: "a", t: "Включить бортовые, габаритные и стояночные огни, осветительную мачту; дополнительные средства обозначения продублировать в 30 м от ТС", fb: "Верно. Так требует п. 219." },
+          { id: "b", t: "Достаточно проблесковых маячков", fb: "Неверно. В условиях недостаточной видимости требуются бортовые, габаритные, стояночные огни, осветительная мачта и дублирование обозначения в 30 м (п. 219)." },
+          { id: "c", t: "Выключить все огни, чтобы не слепить других водителей", fb: "Неверно и опасно: стоящее ТС должно быть хорошо обозначено (п. 219)." } ],
+        correct: "a" } ],
+    explain: "Задним ходом и при плохой обзорности — только с помощью работника, подающего сигналы. Границы работ в населённом пункте — не менее 20 м от ТС. В темноте и тумане — дополнительные огни, осветительная мачта и дублирование обозначения в 30 м." },
+
+  { id: "q06", block: "driver", type: "imgchoice", topic: "Работа на проезжей части", ref: "п. 218",
+    prompt: "ТС ОПЧС остановилось у ДТП на трассе вне населённого пункта, разрешённая скорость 90 км/ч. На каком минимальном расстоянии от ТС нужно обозначить границу места работ конусами?",
+    svg: roadSvg, options: [ { id: "a", t: "А — 20 м" }, { id: "b", t: "Б — 50 м" }, { id: "c", t: "В — 120 м" } ],
+    correct: "b", explain: "Не менее 20 м в населённом пункте, не менее 50 м вне населённого пункта, не менее 120 м на дорогах с разрешённой скоростью 120 км/ч и выше." },
+
+  { id: "q07", block: "driver", type: "number", topic: "Работа на проезжей части", ref: "п. 218", unit: "м",
+    prompt: "На автомобильной дороге с разрешённой скоростью 120 км/ч границы места ведения работ обозначают конусами и мигающими фонарями на расстоянии не менее … м от ТС.",
+    answer: 120, explain: "На дорогах с разрешённой максимальной скоростью 120 км/ч и выше — не менее 120 м." },
+
+  { id: "d01", block: "driver", type: "match", topic: "Расстановка ТС в гараже", ref: "п. 53",
+    prompt: "Сопоставьте расстояние в гараже с минимальной нормой.",
+    pairs: [
+      { left: "Между ТС", right: "2 м" },
+      { left: "От крайнего левого (по выезду) ТС до стены", right: "1,5 м" },
+      { left: "От ТС до грани колонны", right: "1 м" },
+      { left: "От ТС до передней или задней стены в гараже на 4 и более ТС", right: "3 м" } ],
+    explain: "Между ТС и от крайнего правого ТС до стены — не менее 2 м; от крайнего левого — 1,5 м; до колонны — 1 м; до передней или задней стены — 2 м в гаражах на 1–3 ТС и 3 м в гаражах на 4 и более ТС." },
+
+  { id: "d02", block: "driver", type: "single", topic: "ТО на осмотровой канаве", ref: "п. 984",
+    prompt: "ТС установлено на осмотровую канаву для обслуживания. Что нужно сделать до начала работ?",
+    options: [
+      { id: "a", t: "Включить нейтральную передачу" },
+      { id: "b", t: "Установить не менее двух противооткатных упоров с обеих сторон колеса и повесить на руль табличку «Двигатель не запускать — работают люди»" },
+      { id: "c", t: "Достаточно затянуть стояночный тормоз" },
+      { id: "d", t: "Оставить ключ в замке зажигания, чтобы быстро убрать ТС при тревоге" } ],
+    correct: "b", explain: "ТС закрепляют не менее чем двумя противооткатными упорами с обеих сторон колеса, на рулевое колесо вывешивают табличку «Двигатель не запускать — работают люди»." },
+
+  { id: "d03", block: "driver", type: "hotspot", topic: "Осмотровая канава", ref: "пп. 79, 84, 86, 88, 91",
+    prompt: HS_PROMPT, svg: pitSvg, correct: ["nohelmet", "tool", "edge"],
+    explain: "При работе в канаве запрещено снимать защитную каску, класть инструмент на край канавы и садиться на край канавы вблизи ТС (п. 91). Перила на входе, лестница, светильник в нише и деревянный настил на дне предусмотрены Правилами (пп. 79, 84, 86, 88)." },
+
+  { id: "d04", block: "driver", type: "multi", topic: "Техническое обслуживание ТС", ref: "п. 985",
+    prompt: "Что запрещено при техническом обслуживании и ремонте ТС? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Наращивать гаечный ключ трубкой" },
+      { id: "b", t: "Работать под ТС, вывешенным только на домкрате, без козелков" },
+      { id: "c", t: "Подкладывать вместо козелков диски колёс или кирпичи" },
+      { id: "d", t: "Демонтировать шину наездом на колесо ТС" },
+      { id: "e", t: "Проверять регулировку тормозов при работающем двигателе" } ],
+    correct: ["a", "b", "c", "d"], explain: "Первые четыре действия запрещены. Работающий двигатель при ТО допускается только для проверки регулировки двигателя и тормозов." },
+
+  { id: "d05", block: "driver", type: "single", topic: "Шиномонтаж", ref: "пп. 749–750",
+    prompt: "Как правильно накачивать смонтированную шину колеса с замочным кольцом?",
+    options: [
+      { id: "a", t: "Прямо на полу, постукивая молотком по замочному кольцу для посадки" },
+      { id: "b", t: "В специальном ограждении (клети) или с устройством, предотвращающим вылет замочного кольца" },
+      { id: "c", t: "Немного выше нормы изготовителя, чтобы шина лучше села" },
+      { id: "d", t: "Не снимая колесо, если давление уже есть" } ],
+    correct: "b", explain: "Накачивание производится в клети или с устройствами, предотвращающими вылет замочного кольца. Бить по кольцу при накачивании и превышать давление изготовителя запрещено." },
+
+  { id: "d06", block: "driver", type: "single", topic: "Лебёдка", ref: "пп. 843, 845",
+    prompt: "Перед работой с лебёдкой ТС водитель обязан:",
+    options: [
+      { id: "a", t: "Убедиться в отсутствии людей в опасной зоне возможного обрыва троса" },
+      { id: "b", t: "Только проверить уровень масла" },
+      { id: "c", t: "Начать работу, а людей отогнать по ходу" },
+      { id: "d", t: "Попросить работника придерживать трос руками у барабана" } ],
+    correct: "a", explain: "Водитель обязан убедиться в отсутствии людей в опасной зоне обрыва троса; наматывать трос допускается только при отсутствии людей в ней. При недостаточной видимости зоны работ лебёдку не эксплуатируют." },
+
+  { id: "d07", block: "driver", type: "multi", topic: "Электросиловая установка ТС", ref: "пп. 837, 840",
+    prompt: "Что запрещено при работе на ТС с электросиловой установкой? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Дозаправлять топливный бак при работающей электросиловой установке" },
+      { id: "b", t: "Отключать устройство защитного отключения" },
+      { id: "c", t: "Двигаться с поднятыми на мачте над крышей прожекторами" },
+      { id: "d", t: "Подключать посторонних потребителей, не входящих в комплектацию ТС" },
+      { id: "e", t: "Заземлять ТС перед включением электросиловой установки" } ],
+    correct: ["a", "b", "c", "d"], explain: "Заземление ТС перед включением электросиловой установки обязательно (п. 840). Остальное прямо запрещено п. 837." },
+
+  { id: "d09", block: "driver", type: "number", topic: "Ворота гаража", ref: "п. 55", unit: "м",
+    prompt: "Ширина ворот гаража должна быть больше ширины ТС, которые состоят или будут состоять на вооружении, на … м.",
+    answer: 1, explain: "Ширину ворот принимают на 1 м больше ширины ТС; ворота оборудуют запорами и фиксаторами от самопроизвольного закрывания." },
+
+  { id: "d10", block: "driver", type: "single", topic: "Постановка ТС на канаву", ref: "п. 92",
+    prompt: "Как поставить на осмотровую канаву неисправное ТС?",
+    options: [
+      { id: "a", t: "Своим ходом, если двигатель заводится" },
+      { id: "b", t: "Буксировкой на гибкой сцепке" },
+      { id: "c", t: "Буксировкой на жёсткой сцепке по руководству по эксплуатации и инструкции по маневровым работам" },
+      { id: "d", t: "Накатом вручную силами смены" } ],
+    correct: "c", explain: "Передвижение и постановка неисправного ТС на канаву разрешаются буксировкой на жёсткой сцепке." },
+
+  /* ---------- Диспетчер ЦОУ ---------- */
+  { id: "c01", block: "dispatch", must: true, type: "hotspot", topic: "Рабочее место с ПЭВМ", ref: "пп. 552–553, 558",
+    prompt: HS_PROMPT, svg: pcSvg, correct: ["wipe", "floorpc", "cable"],
+    explain: "Запрещено устанавливать системный блок непосредственно на полу или в закрытых объёмах мебели (п. 553), ставить на кабель предметы и вытирать пыль на включённом оборудовании (п. 558). Жалюзи, местное освещение и регулируемое кресло предусмотрены п. 552." },
+
+  { id: "c02", block: "dispatch", type: "single", topic: "Пункт связи (ЦОУ)", ref: "п. 71",
+    prompt: "Где допускается размещать пункт связи (ЦОУ)?",
+    options: [
+      { id: "a", t: "В подвальном этаже, если там тише" },
+      { id: "b", t: "В смежном с гаражом помещении с естественным освещением, площадью не менее 5 м²" },
+      { id: "c", t: "В любом помещении на втором этаже" },
+      { id: "d", t: "В цокольном этаже при наличии вентиляции" } ],
+    correct: "b", explain: "Пункт связи располагают в смежном с гаражом помещении с естественным освещением, площадью не менее 5 м². Цокольные и подвальные этажи не допускаются." },
+
+  { id: "c03", block: "dispatch", type: "number", topic: "Пункт связи (ЦОУ)", ref: "п. 71", unit: "м²",
+    prompt: "Площадь пункта связи (ЦОУ) должна быть не менее … м².",
+    answer: 5, explain: "Не менее 5 м²." },
+
+  { id: "c04", block: "dispatch", type: "single", topic: "Работа с ПЭВМ", ref: "п. 552",
+    prompt: "На каком расстоянии от глаз нужно разместить экран монитора?",
+    options: [ { id: "a", t: "300–400 мм" }, { id: "b", t: "600–700 мм, но не ближе 500 мм" }, { id: "c", t: "Не менее 1 м" }, { id: "d", t: "Как удобно работнику" } ],
+    correct: "b", explain: "Экран размещают на расстоянии 600–700 мм от глаз, но не ближе 500 мм, так чтобы уровень глаз приходился на центр или 2/3 высоты экрана." },
+
+  { id: "c05", block: "dispatch", type: "order", topic: "Включение оборудования", ref: "п. 552",
+    prompt: "Расположите в правильном порядке включение оборудования в электрическую сеть.",
+    items: [ "Стабилизатор напряжения (если используется)", "Блок бесперебойного питания", "Периферийные устройства (принтер, монитор, сканер)", "Системный блок" ],
+    explain: "Порядок включения: стабилизатор напряжения, блок бесперебойного питания, периферийные устройства, системный блок." },
+
+  { id: "c06", block: "dispatch", type: "multi", topic: "Работа с ПЭВМ", ref: "пп. 554, 558",
+    prompt: "Что не допускается при работе с ПЭВМ? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Оставлять ПЭВМ включённой без наблюдения" },
+      { id: "b", t: "Самостоятельно вскрывать и ремонтировать ПЭВМ" },
+      { id: "c", t: "Часто переключать питание" },
+      { id: "d", t: "Качаться на стуле" },
+      { id: "e", t: "Проветривать помещение после каждого часа работы" },
+      { id: "f", t: "Держать вентиляционные отверстия оборудования открытыми" } ],
+    correct: ["a", "b", "c", "d"], explain: "Проветривание после каждого часа работы и открытые вентиляционные отверстия — обязанности работника (п. 554). Остальное прямо запрещено п. 558." },
+
+  { id: "c07", block: "dispatch", type: "single", topic: "Работа с ПЭВМ", ref: "п. 553",
+    prompt: "Зимой в ЦОУ с улицы принесли новый монитор. Когда его можно включать?",
+    options: [ { id: "a", t: "Сразу, чтобы проверить" }, { id: "b", t: "Не включать охлаждённое оборудование, дать ему прогреться до комнатной температуры" }, { id: "c", t: "Сразу, но без подключения к системному блоку" }, { id: "d", t: "После протирания влажной салфеткой" } ],
+    correct: "b", explain: "Включать охлаждённое оборудование, принесённое с улицы в зимнее время, запрещено." },
+
+  { id: "c08", block: "dispatch", type: "single", topic: "Пункт связи (ЦОУ)", ref: "пп. 73–74",
+    prompt: "Что должно обеспечиваться в помещении ЦОУ на случай отключения основного электроснабжения?",
+    options: [
+      { id: "a", t: "Ничего, связь переходит на мобильные телефоны" },
+      { id: "b", t: "Резервное электроснабжение для освещения и средств связи" },
+      { id: "c", t: "Только аварийный фонарь у диспетчера" },
+      { id: "d", t: "Отключение средств связи до восстановления питания" } ],
+    correct: "b", explain: "ЦОУ оборудуется резервным электроснабжением, обеспечивающим работу освещения и средств связи. Стационарные средства связи заземляются (зануляются)." },
+
+  { id: "c09", block: "dispatch", type: "single", topic: "Работа с принтером", ref: "п. 554",
+    prompt: "В принтере застряла бумага. Как её извлечь?",
+    options: [ { id: "a", t: "Сразу вытянуть, не выключая" }, { id: "b", t: "Только после отключения устройства от электрической сети" }, { id: "c", t: "Пинцетом из металла при работающем принтере" }, { id: "d", t: "Отправить печать повторно, бумага выйдет сама" } ],
+    correct: "b", explain: "Застрявшую бумагу вынимают только при отключённом от электрической сети оборудовании." },
+
+  { id: "c10", block: "dispatch", type: "single", topic: "Организация рабочего места", ref: "п. 552",
+    prompt: "На каком расстоянии от края стола, обращённого к работнику, располагают клавиатуру?",
+    options: [ { id: "a", t: "Вплотную к краю" }, { id: "b", t: "100–300 мм" }, { id: "c", t: "400–500 мм" }, { id: "d", t: "Не нормируется" } ],
+    correct: "b", explain: "Клавиатуру располагают на расстоянии 100–300 мм от края стола или на отдельной регулируемой по высоте поверхности." },
+
+  /* ---------- Инспектор ---------- */
+  { id: "i04", block: "inspect", must: true, type: "scenario", topic: "Ситуация: обследование частного дома", ref: "пп. 546–549",
+    prompt: "Вы проводите профилактическое обследование частного домовладения. Каждое решение влияет на развитие ситуации.",
+    steps: [
+      { sit: "Шаг 1. Калитка открыта, хозяев нет. Во дворе видна будка. Ваши действия?",
+        options: [
+          { id: "a", t: "Зайти во двор и осмотреть печь, пока хозяева не вернулись", fb: "Неверно. Проникать на территорию домовладения при отсутствии собственников запрещено (п. 546)." },
+          { id: "b", t: "Не заходить, дождаться хозяев или перенести обследование", fb: "Верно. Без собственников (нанимателей) на территорию не проникают (п. 546)." } ],
+        correct: "b" },
+      { sit: "Шаг 2. Хозяин вернулся. Во дворе крупная собака без привязи. Как поступить?",
+        options: [
+          { id: "a", t: "Начать обследование, собака не проявляет агрессии", fb: "Неверно. Обследование проводят только после изолирования животного (п. 547)." },
+          { id: "b", t: "Попросить хозяина изолировать собаку и только потом начать обследование", fb: "Верно. Так требует п. 547." },
+          { id: "c", t: "Отогнать собаку самостоятельно", fb: "Неверно. Животное изолирует хозяин или иное лицо до начала обследования (п. 547)." } ],
+        correct: "b" },
+      { sit: "Шаг 3. Для осмотра чердака хозяин предлагает старую приставную лестницу с треснувшей тетивой. Ваше решение?",
+        options: [
+          { id: "a", t: "Подняться осторожно, придерживаясь за стропила", fb: "Неверно. Пользоваться лестницами в аварийном (ветхом) состоянии запрещено (п. 549)." },
+          { id: "b", t: "Отказаться от подъёма по ветхой лестнице", fb: "Верно. При обследовании чердаков пользоваться ветхими лестницами запрещено (п. 549)." } ],
+        correct: "b" } ],
+    explain: "Без хозяев на территорию не заходят; опасных животных изолирует хозяин до начала обследования; аварийными лестницами не пользуются." },
+
+  { id: "i01", block: "inspect", type: "single", topic: "Осмотр места пожара", ref: "пп. 542–543",
+    prompt: "Вы прибыли для проверки по факту пожара, подразделения ещё работают. Когда можно начинать осмотр места пожара?",
+    options: [
+      { id: "a", t: "Сразу, чтобы сохранить следы" },
+      { id: "b", t: "После ликвидации пожара, с использованием соответствующих СИЗ" },
+      { id: "c", t: "Сразу, если РТП не возражает устно" },
+      { id: "d", t: "Только на следующий день" } ],
+    correct: "b", explain: "Осмотр места загорания (пожара) до его ликвидации запрещён. На месте ликвидации пожара работники надзора используют соответствующие СИЗ." },
+
+  { id: "i02", block: "inspect", type: "number", topic: "Профилактическая работа", ref: "п. 548", unit: "ч",
+    prompt: "Профилактическая работа не допускается в промежуток времени с 22 до … часов.",
+    answer: 6, explain: "Профилактическую работу не проводят с 22 до 6 часов." },
+
+  { id: "i05", block: "inspect", type: "single", topic: "Водные объекты", ref: "п. 551",
+    prompt: "Профилактический рейд проходит на водоёме с выходом на лёд. Что обязательно?",
+    options: [ { id: "a", t: "Спасательный жилет" }, { id: "b", t: "Только ледоступы на обувь" }, { id: "c", t: "Ничего, если толщина льда достаточная" }, { id: "d", t: "Сопровождение рыбаков" } ],
+    correct: "a", explain: "При профилактической работе на водных объектах с выходом на лёд или на плавательных средствах используют спасательный жилет." },
+
+  { id: "i06", block: "inspect", type: "multi", topic: "Надзорные мероприятия", ref: "п. 541",
+    prompt: "Какие требования соблюдаются при надзорных мероприятиях на объектах? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "На опасных производствах и стройплощадках применять СИЗ, предусмотренные для этих объектов" },
+      { id: "b", t: "Не подходить к краю крыш и перекрытий без ограждений, при необходимости применять страховку" },
+      { id: "c", t: "В лечебных учреждениях проводить проверку только в сопровождении руководителей и медперсонала" },
+      { id: "d", t: "Проходить в цех без СИЗ, если проверка займёт не более 10 минут" },
+      { id: "e", t: "Осматривать неогороженную кровлю, держась за антенну" } ],
+    correct: ["a", "b", "c"], explain: "Последние два варианта нарушают п. 541. Перед мероприятием нужно изучить меры безопасности объекта и соблюдать их (п. 540)." },
+
+  { id: "i07", block: "inspect", type: "single", topic: "Электроустановки при обследовании", ref: "п. 547",
+    prompt: "В подвале дома вы осматриваете электрощит под напряжением с открытой крышкой. Как действовать?",
+    options: [ { id: "a", t: "Проверить контакты рукой" }, { id: "b", t: "Не прикасаться к открытым токоведущим частям" }, { id: "c", t: "Отключить автомат самостоятельно и подтянуть клеммы" }, { id: "d", t: "Осмотреть в темноте, светя телефоном" } ],
+    correct: "b", explain: "При осмотре установок под напряжением не прикасаются к открытым токоведущим частям; по помещениям с недостаточным освещением не передвигаются." },
+
+  { id: "i08", block: "inspect", type: "single", topic: "Профилактическая работа", ref: "п. 544",
+    prompt: "Профилактическую работу в жилом секторе поручили работнику, для которого она не является основной деятельностью. Что нужно сделать перед её началом?",
+    options: [ { id: "a", t: "Ничего, достаточно вводного инструктажа" }, { id: "b", t: "Провести целевой инструктаж" }, { id: "c", t: "Выдать удостоверение инспектора" }, { id: "d", t: "Согласовать с жильцами" } ],
+    correct: "b", explain: "Если профилактическая работа не является основной деятельностью работника, перед её началом проводится целевой инструктаж." },
+
+  { id: "i09", block: "inspect", type: "single", topic: "Опасная обстановка", ref: "п. 550",
+    prompt: "Во время обследования вы почувствовали сильный запах газа в доме. Ваши действия по Правилам?",
+    options: [ { id: "a", t: "Закончить обследование и потом сообщить" }, { id: "b", t: "Немедленно покинуть опасную зону" }, { id: "c", t: "Найти утечку самостоятельно" }, { id: "d", t: "Включить свет, чтобы осмотреть помещение" } ],
+    correct: "b", explain: "При возникновении опасных условий для жизни и здоровья в ходе профилактической работы необходимо немедленно покинуть опасную зону." },
+
+  { id: "i10", block: "inspect", type: "multi", topic: "Обследование домовладений", ref: "п. 547",
+    prompt: "Что обязан сделать работник при обследовании домовладения? Отметьте все верные варианты.",
+    options: [
+      { id: "a", t: "Перед обследованием уточнить, есть ли на территории животные и лица с инфекционными заболеваниями" },
+      { id: "b", t: "При общении с людьми с признаками инфекции использовать медицинскую маску и исключить физический контакт" },
+      { id: "c", t: "Не передвигаться по недостаточно освещённым помещениям" },
+      { id: "d", t: "Принимать от граждан воду и угощение, чтобы наладить контакт" } ],
+    correct: ["a", "b", "c"], explain: "Принимать и употреблять от граждан воду и продукты неизвестного происхождения запрещено (п. 547)." }
+];
+const BANK = Object.fromEntries(BANK_LIST.map(q => [q.id, q]));
+const V1_IDS = ["q01","q02","q03","q04","q05","q06","q07","q08","q09","q10","q11","q12","q13","q14","q15","q16","q17","q18"];
+
+const BLOCKS = {
+  general: { title: "Общий блок", short: "общий блок", n: 6 },
+  rescue: { title: "Пожарный-спасатель, командир, начальник смены", short: "блок спасателей", n: 8 },
+  driver: { title: "Водитель", short: "блок водителей", n: 8 },
+  dispatch: { title: "Диспетчер ЦОУ", short: "блок диспетчеров ЦОУ", n: 8 },
+  inspect: { title: "Инспектор", short: "блок инспекторов", n: 8 },
+  mixed: { title: "Смешанный блок", short: "смешанный блок", n: 8 }
+};
+const POSITIONS = [
+  ["Пожарный-спасатель", "rescue"], ["Старший пожарный-спасатель", "rescue"], ["Командир отделения", "rescue"],
+  ["Начальник дежурной смены", "rescue"], ["Водитель", "driver"], ["Диспетчер (ЦОУ)", "dispatch"],
+  ["Инспектор", "inspect"], ["Другая должность", "mixed"]
+];
+const PROFILE_BY_POS = Object.fromEntries(POSITIONS);
+const idsOf = b => BANK_LIST.filter(q => q.block === b).map(q => q.id);
+
+function pickFrom(ids, n, must) {
+  const chosen = must.slice();
+  for (const id of shuffle(ids.filter(x => !chosen.includes(x)))) { if (chosen.length >= n) break; chosen.push(id); }
+  // сценарий в конец блока
+  const rest = shuffle(chosen.filter(id => BANK[id].type !== "scenario"));
+  return rest.concat(chosen.filter(id => BANK[id].type === "scenario"));
+}
+function buildSet(pos) {
+  const prof = PROFILE_BY_POS[pos] || "mixed";
+  const genPics = idsOf("general").filter(id => BANK[id].type === "hotspot");
+  const gen = pickFrom(idsOf("general"), BLOCKS.general.n, [shuffle(genPics)[0]]);
+  let p;
+  if (prof === "mixed") p = pickFrom(["rescue", "driver", "dispatch", "inspect"].flatMap(idsOf).filter(id => BANK[id].type !== "scenario"), BLOCKS.mixed.n, []);
+  else p = pickFrom(idsOf(prof), BLOCKS[prof].n, idsOf(prof).filter(id => BANK[id].must));
+  return { prof, ids: gen.concat(p) };
+}
+
+/* ===== Утилиты ===== */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; el.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return el;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function shuffledNotSorted(n) { const id = [...Array(n).keys()]; let a; do { a = shuffle(id); } while (n > 1 && a.join() === id.join()); return a; }
+function norm(s) { return String(s || "").trim().replace(/\s+/g, " ").toLowerCase().replace(/ё/g, "е"); }
+function parseNum(v) { const n = parseFloat(String(v ?? "").replace(",", ".").replace(/[^\d.\-]/g, "")); return Number.isFinite(n) ? n : null; }
+function fmtTime(sec) { sec = Math.max(0, Math.round(Number(sec) || 0)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+function fmtDate(iso) { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleDateString("ru-RU") + " " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); }
+function sameSet(a, b) { a = [...new Set(a || [])].sort(); b = [...new Set(b || [])].sort(); return a.length === b.length && a.every((x, i) => x === b[i]); }
+function b64e(s) { const bytes = new TextEncoder().encode(s); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); }
+function b64d(s) { const bin = atob(s); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+
+/* ===== Оценивание ===== */
+function qMax(q) { return q.type === "scenario" ? q.steps.length : 1; }
+function answered(q, a) {
+  switch (q.type) {
+    case "single": case "imgchoice": return a != null;
+    case "multi": case "hotspot": return Array.isArray(a) && a.length > 0;
+    case "number": return parseNum(a) !== null;
+    case "order": return Array.isArray(a);
+    case "match": return Array.isArray(a) && a.length === q.pairs.length && a.every(x => x !== "" && x != null);
+    case "scenario": return Array.isArray(a) && a.length === q.steps.length;
+  }
+  return false;
+}
+function score(q, a) {
+  switch (q.type) {
+    case "single": case "imgchoice": return a === q.correct ? 1 : 0;
+    case "multi": case "hotspot": return sameSet(a, q.correct) ? 1 : 0;
+    case "number": return parseNum(a) === q.answer ? 1 : 0;
+    case "order": return Array.isArray(a) && a.every((x, i) => x === i) ? 1 : 0;
+    case "match": return Array.isArray(a) && a.every((x, i) => Number(x) === i) ? 1 : 0;
+    case "scenario": return (a || []).reduce((s, x, i) => s + (x === q.steps[i].correct ? 1 : 0), 0);
+  }
+  return 0;
+}
+function optText(q, id) { const o = (q.options || []).find(o => o.id === id); return o ? o.t : "—"; }
+function fmtAnswer(q, a) {
+  if (a == null) return "нет ответа";
+  switch (q.type) {
+    case "single": case "imgchoice": return optText(q, a);
+    case "multi": return a.map(x => optText(q, x)).join("; ");
+    case "hotspot": return a.length ? a.map(x => hsName(q, x)).join("; ") : "ничего не отмечено";
+    case "number": return a + (q.unit ? " " + q.unit : "");
+    case "order": return a.map((x, i) => (i + 1) + ") " + q.items[x]).join("  ");
+    case "match": return q.pairs.map((p, i) => p.left + " → " + (q.pairs[a[i]] ? q.pairs[a[i]].right : "—")).join("; ");
+    case "scenario": return a.map((x, i) => "шаг " + (i + 1) + ": " + (q.steps[i].options.find(o => o.id === x) || {}).t).join("; ");
+  }
+  return String(a);
+}
+function fmtCorrect(q) {
+  switch (q.type) {
+    case "single": case "imgchoice": return optText(q, q.correct);
+    case "multi": return q.correct.map(x => optText(q, x)).join("; ");
+    case "hotspot": return q.correct.map(x => hsName(q, x)).join("; ");
+    case "number": return q.answer + (q.unit ? " " + q.unit : "");
+    case "order": return q.items.map((t, i) => (i + 1) + ") " + t).join("  ");
+    case "match": return q.pairs.map(p => p.left + " → " + p.right).join("; ");
+    case "scenario": return q.steps.map((s, i) => "шаг " + (i + 1) + ": " + s.options.find(o => o.id === s.correct).t).join("; ");
+  }
+  return "";
+}
+const HS_CACHE = {};
+function hsName(q, id) {
+  if (!HS_CACHE[q.id]) { HS_CACHE[q.id] = {}; for (const m of q.svg().matchAll(/data-obj="([^"]+)" data-name="([^"]+)"/g)) HS_CACHE[q.id][m[1]] = m[2]; }
+  return HS_CACHE[q.id][id] || id;
+}
+
+/* ===== Хранилище результатов ===== */
+const B = { kind: "none", db: null, user: null, uid: null, leader: false, canWrite: null, ready: false, dl: null };
+async function initBackend() {
+  if (window.claude && typeof window.claude.use === "function") {
+    try {
+      const [db, user, dl] = await Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("downloads").catch(() => null)]);
+      B.db = db; B.user = user; B.dl = dl;
+      if (user) {
+        try { B.uid = await user.id(); } catch (e) { B.uid = null; }
+        try { B.leader = !!(await user.isOwner()) || !!(await user.canEdit()); } catch (e) { B.leader = false; }
+        try { B.canWrite = await user.can("data.write"); } catch (e) { B.canWrite = null; }
+      }
+      if (db && B.uid) B.kind = "claude";
+    } catch (e) { /* остаёмся без хранилища */ }
+  }
+  const inClaude = !!(window.claude && typeof window.claude.use === "function");
+  if (B.kind === "none" && SHEETS_URL && !inClaude) { B.kind = "sheets"; B.leader = true; }
+  if (B.kind === "none" && !inClaude) { B.kind = "local"; B.leader = location.hash === "#leader"; loadLocal(); }
+  B.ready = true;
+  $("#tab-lead").classList.toggle("hidden", !B.leader);
+  if (B.leader && location.hash === "#leader") showTab("lead");
+  renderStatus();
+  if (B.leader && B.kind === "claude") subscribeLeader();
+}
+window.addEventListener("hashchange", () => {
+  if (B.kind === "local" && location.hash === "#leader") { B.leader = true; $("#tab-lead").classList.remove("hidden"); showTab("lead"); }
+});
+const LS_KEY = "opchs-leader-runs";
+function loadLocal() { try { L.runs = JSON.parse(localStorage.getItem(LS_KEY) || "[]").map(r => cleanRun(r)).filter(Boolean); } catch (e) { L.runs = []; } L.loaded = true; }
+function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(L.runs)); return true; } catch (e) { return false; } }
+function fileDownload(filename, data, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = filename;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function statusInfo() {
+  if (!B.ready) return { cls: "", t: "Подключение к журналу результатов…" };
+  if (B.kind === "claude" && B.canWrite !== false) return { cls: "ok", t: "Результат будет автоматически передан руководителю." };
+  if (B.kind === "sheets") return { cls: "ok", t: "Результат будет автоматически передан в журнал руководителя." };
+  if (B.kind === "local") return { cls: "", t: "После теста вы получите код результата. Отправьте его руководителю в Telegram, по почте или в другом мессенджере." };
+  return { cls: "warn", t: "Автоматическая передача недоступна: после теста вы получите код результата, который нужно отправить руководителю." };
+}
+function renderStatus() { const el = $("#store-status"); if (!el) return; const s = statusInfo(); el.className = "status " + s.cls; el.textContent = s.t; }
+
+async function saveRun(run) {
+  if (B.kind === "claude") {
+    const ref = B.db.doc("results/" + B.uid);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const snap = await ref.get();
+        const prev = snap.exists && Array.isArray(snap.data().runs) ? snap.data().runs : [];
+        if (prev.some(r => r && r.id === run.id)) return true;
+        await ref.set({ runs: prev.concat([run]), updatedAt: run.at });
+        return true;
+      } catch (e) {
+        if (e && e.code === "unavailable" && attempt === 0) { await new Promise(r => setTimeout(r, 600 + Math.random() * 800)); continue; }
+        return false;
+      }
+    }
+    return false;
+  }
+  if (B.kind === "sheets") {
+    try {
+      const res = await fetch(SHEETS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save", run }) });
+      const j = await res.json(); return !!j.ok;
+    } catch (e) { return false; }
+  }
+  return false;
+}
+
+/* ===== Прохождение теста ===== */
+let S = null;
+function viewStart() {
+  const v = $("#view-test"); v.replaceChildren();
+  const last = (() => { try { return JSON.parse(localStorage.getItem("opchs-test-who") || "null"); } catch (e) { return null; } })() || {};
+  const fio = h("input", { type: "text", id: "in-fio", autocomplete: "name", placeholder: "Иванов Иван Иванович", value: last.fio || "" });
+  const unit = h("input", { type: "text", id: "in-unit", placeholder: "Например: ПАСЧ-1 Фрунзенского РОЧС", value: last.unit || "" });
+  const pos = h("select", { id: "in-pos" }, ["", ...POSITIONS.map(p => p[0])].map(p => h("option", { value: p, text: p || "Выберите должность" })));
+  if (last.pos) pos.value = last.pos;
+  const err = h("p", { class: "hint", role: "alert" });
+  const go = h("button", { class: "btn", type: "button", onclick: () => {
+    const f = fio.value.trim(), u = unit.value.trim(), p = pos.value;
+    if (f.split(/\s+/).length < 2) { err.textContent = "Укажите фамилию и имя полностью."; fio.focus(); return; }
+    if (!u) { err.textContent = "Укажите подразделение."; unit.focus(); return; }
+    if (!p) { err.textContent = "Выберите должность."; pos.focus(); return; }
+    try { localStorage.setItem("opchs-test-who", JSON.stringify({ fio: f, unit: u, pos: p })); } catch (e) {}
+    startAttempt(f, u, p);
+  } }, "Начать тест");
+  const nTasks = BLOCKS.general.n + BLOCKS.rescue.n;
+  const types = [[String(nTasks), "заданий в попытке"], [String(BANK_LIST.length), "заданий в банке"], ["5", "профилей по должностям"], [PASS_PCT + "%", "порог зачёта"]];
+  v.append(h("div", { class: "card narrow" },
+    h("h2", { style: "font-size:24px" }, "Перед началом"),
+    h("p", { class: "muted" }, `${BLOCKS.general.n} заданий общего блока и ${BLOCKS.rescue.n} по вашей должности, около 15 минут. Задания выбираются из банка случайно, поэтому при повторной попытке они будут другими. Ответы проверяются после последнего задания; в конце вы увидите разбор ошибок со ссылками на пункты Правил.`),
+    h("div", { class: "facts" }, types.map(([b, s]) => h("div", null, h("b", { text: b }), h("span", { text: s })))),
+    h("div", { style: "display:grid;gap:14px" },
+      h("label", { class: "f", for: "in-fio" }, "Фамилия, имя, отчество", fio),
+      h("div", { class: "grid2" }, h("label", { class: "f", for: "in-unit" }, "Подразделение", unit), h("label", { class: "f", for: "in-pos" }, "Должность", pos)),
+      h("div", { id: "store-status", class: "status" }),
+      h("div", { class: "row" }, go, err))));
+  renderStatus();
+}
+
+function startAttempt(fio, unit, pos) {
+  const set = buildSet(pos);
+  S = { fio, unit, pos, prof: set.prof, qs: set.ids.map(id => BANK[id]), start: Date.now(), i: 0, ans: {}, view: {} };
+  S.qs.forEach(q => {
+    if (q.options && q.type !== "imgchoice" && !q.fixed) S.view[q.id] = shuffle(q.options.map(o => o.id));
+    else if (q.options) S.view[q.id] = q.options.map(o => o.id);
+    if (q.type === "order") S.ans[q.id] = shuffledNotSorted(q.items.length);
+    if (q.type === "match") { S.view[q.id] = shuffle(q.pairs.map((_, i) => i)); S.ans[q.id] = q.pairs.map(() => ""); }
+    if (q.type === "scenario") { S.view[q.id] = q.steps.map(st => shuffle(st.options.map(o => o.id))); S.ans[q.id] = []; }
+    if (q.type === "hotspot" || q.type === "multi") S.ans[q.id] = [];
+  });
+  viewQuestion();
+}
+
+function viewQuestion() {
+  const q = S.qs[S.i], N = S.qs.length, v = $("#view-test"); v.replaceChildren();
+  const next = h("button", { class: "btn", type: "button", onclick: () => { if (S.i < N - 1) { S.i++; viewQuestion(); } else finish(); } }, S.i < N - 1 ? "Далее" : "Завершить тест");
+  const sync = () => { next.disabled = !answered(q, S.ans[q.id]); };
+  const typeName = { single: "Выбор ответа", multi: "Несколько ответов", order: "Последовательность", hotspot: "Найдите нарушения", imgchoice: "Задание по рисунку", number: "Ввод числа", match: "Сопоставление", scenario: "Ситуационная задача" }[q.type];
+  const body = h("div");
+  const card = h("div", { class: "card narrow" },
+    h("div", { class: "qhead" }, h("span", { class: "muted small" }, `Задание ${S.i + 1} из ${N} · ${q.block === "general" ? "общий блок" : "блок по должности"}`), h("span", { class: "chip", text: typeName })),
+    h("div", { class: "progress", "aria-hidden": "true" }, h("i", { style: `width:${(S.i / N) * 100}%` })),
+    q.type === "scenario" ? null : h("div", { class: "muted small", text: q.topic }),
+    h("h2", { class: "qtitle", id: "qt" }, q.type === "scenario" ? q.topic.replace(/^Ситуация:\s*/, "Ситуация: ") : "Вопрос"),
+    h("p", { class: "prompt", text: q.prompt }),
+    body,
+    h("div", { class: "qfoot" }, h("span", { class: "hint", text: q.type === "order" ? "Перемещайте строки кнопками ↑ ↓" : "" }), next));
+  card.querySelector("#qt").textContent = q.type === "scenario" ? q.topic : "Вопрос " + (S.i + 1);
+  v.append(card);
+  RENDER[q.type](q, body, sync);
+  sync();
+  window.scrollTo({ top: 0 });
+}
+
+const RENDER = {
+  single(q, body, sync) { choice(q, body, sync, false); },
+  imgchoice(q, body, sync) {
+    const wrap = h("div", { class: "scene-wrap" }); wrap.innerHTML = q.svg(); body.append(wrap);
+    choice(q, body, sync, false);
+  },
+  multi(q, body, sync) { choice(q, body, sync, true); },
+  number(q, body, sync) {
+    const inp = h("input", { type: "text", inputmode: "decimal", id: "num-" + q.id, value: S.ans[q.id] ?? "", "aria-label": "Ответ числом", oninput: e => { S.ans[q.id] = e.target.value; sync(); } });
+    body.append(h("div", { class: "num-in" }, inp, h("span", { class: "muted", text: q.unit || "" })));
+    setTimeout(() => inp.focus(), 0);
+  },
+  order(q, body, sync) {
+    const ol = h("ol", { class: "order-list" });
+    const draw = () => {
+      const a = S.ans[q.id]; ol.replaceChildren();
+      a.forEach((it, pos) => {
+        const mv = d => { const b = a.slice(); [b[pos], b[pos + d]] = [b[pos + d], b[pos]]; S.ans[q.id] = b; draw(); sync(); ol.querySelectorAll("li")[pos + d].querySelector(d < 0 ? ".up" : ".dn")?.focus(); };
+        ol.append(h("li", null, h("span", { class: "n", text: pos + 1 }), h("span", { class: "t", text: q.items[it] }),
+          h("button", { type: "button", class: "up", "aria-label": "Выше", disabled: pos === 0, onclick: () => mv(-1) }, "↑"),
+          h("button", { type: "button", class: "dn", "aria-label": "Ниже", disabled: pos === a.length - 1, onclick: () => mv(1) }, "↓")));
+      });
+    };
+    draw(); body.append(ol);
+  },
+  match(q, body, sync) {
+    const box = h("div", { class: "match" });
+    q.pairs.forEach((p, i) => {
+      const sel = h("select", { id: `m-${q.id}-${i}`, "aria-label": "Значение для: " + p.left, onchange: e => { S.ans[q.id][i] = e.target.value === "" ? "" : Number(e.target.value); sync(); } },
+        h("option", { value: "", text: "Выберите значение" }), S.view[q.id].map(k => h("option", { value: k, text: q.pairs[k].right })));
+      if (S.ans[q.id][i] !== "") sel.value = S.ans[q.id][i];
+      box.append(h("div", { class: "match-row" }, h("div", null, h("span", { class: "swatch " + p.sw, "aria-hidden": "true" }), h("b", { text: p.left })), sel));
+    });
+    body.append(box);
+  },
+  hotspot(q, body, sync) {
+    const wrap = h("div", { class: "scene-wrap" }); wrap.innerHTML = q.svg(); body.append(wrap);
+    const list = h("div", { class: "marked-list", "aria-live": "polite" });
+    body.append(h("div", { class: "small muted", style: "margin-bottom:6px" }, "Отмечено:"), list);
+    const svg = wrap.querySelector("svg"), marks = svg.querySelector("#marks");
+    const draw = () => {
+      const a = S.ans[q.id]; marks.replaceChildren(); list.replaceChildren();
+      a.forEach((id, n) => {
+        const g = svg.querySelector(`[data-obj="${id}"]`); if (!g) return;
+        const bb = g.getBBox(), NS = "http://www.w3.org/2000/svg";
+        const r = document.createElementNS(NS, "rect");
+        Object.entries({ x: bb.x - 6, y: bb.y - 6, width: bb.width + 12, height: bb.height + 12, rx: 6, class: "mark-box" }).forEach(([k, v]) => r.setAttribute(k, v));
+        const c = document.createElementNS(NS, "circle");
+        Object.entries({ cx: bb.x - 4, cy: bb.y - 4, r: 11, class: "mark-pin" }).forEach(([k, v]) => c.setAttribute(k, v));
+        const t = document.createElementNS(NS, "text");
+        Object.entries({ x: bb.x - 4, y: bb.y + 1, class: "mark-pin-t" }).forEach(([k, v]) => t.setAttribute(k, v)); t.textContent = n + 1;
+        marks.append(r, c, t);
+        list.append(h("span", { class: "chip bad", text: (n + 1) + ". " + g.dataset.name }));
+      });
+      if (!a.length) list.append(h("span", { class: "hint", text: "пока ничего" }));
+      svg.querySelectorAll("[data-obj]").forEach(g => g.setAttribute("aria-pressed", a.includes(g.dataset.obj) ? "true" : "false"));
+    };
+    svg.querySelectorAll("[data-obj]").forEach(g => {
+      g.setAttribute("aria-label", g.dataset.name);
+      const tog = () => { const a = S.ans[q.id]; S.ans[q.id] = a.includes(g.dataset.obj) ? a.filter(x => x !== g.dataset.obj) : a.concat(g.dataset.obj); draw(); sync(); };
+      g.addEventListener("click", tog);
+      g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } });
+    });
+    draw();
+  },
+  scenario(q, body, sync) {
+    const draw = () => {
+      body.replaceChildren();
+      const a = S.ans[q.id];
+      q.steps.forEach((st, k) => {
+        if (k > a.length) return;
+        const done = k < a.length;
+        const box = h("div", { class: "step" + (done ? " done" : "") }, h("p", { class: "sit" }, h("b", { text: st.sit })));
+        const opts = h("div", { class: "opts" });
+        S.view[q.id][k].forEach(oid => {
+          const o = st.options.find(x => x.id === oid);
+          const chosen = done && a[k] === oid;
+          const cls = "opt" + (done ? " locked" : "") + (chosen ? (oid === st.correct ? " right" : " wrong") : "");
+          if (done && !chosen) return;
+          opts.append(h("button", { type: "button", class: cls, disabled: done, onclick: () => { if (done) return; S.ans[q.id] = a.concat(oid); draw(); sync(); } }, h("span", { text: o.t })));
+        });
+        box.append(opts);
+        if (done) {
+          const o = st.options.find(x => x.id === a[k]), ok = a[k] === st.correct;
+          box.append(h("div", { class: "fb " + (ok ? "ok" : "bad") }, h("b", { text: ok ? "Правильное решение" : "Ошибка" }), o.fb,
+            !ok ? h("div", { style: "margin-top:6px" }, "Правильно: " + st.options.find(x => x.id === st.correct).t + ". Ситуация продолжается с правильного решения.") : null));
+        }
+        body.append(box);
+      });
+    };
+    draw();
+  }
+};
+
+function choice(q, body, sync, multi) {
+  const box = h("div", { class: "opts", role: multi ? "group" : "radiogroup", "aria-labelledby": "qt" });
+  const draw = () => {
+    box.replaceChildren();
+    S.view[q.id].forEach(oid => {
+      const o = q.options.find(x => x.id === oid);
+      const a = S.ans[q.id];
+      const on = multi ? a.includes(oid) : a === oid;
+      const inp = h("input", { type: multi ? "checkbox" : "radio", name: "o-" + q.id, id: `o-${q.id}-${oid}`, checked: on });
+      inp.addEventListener("change", () => {
+        if (multi) S.ans[q.id] = inp.checked ? S.ans[q.id].concat(oid) : S.ans[q.id].filter(x => x !== oid);
+        else S.ans[q.id] = oid;
+        draw(); sync(); box.querySelector(`#o-${q.id}-${oid}`)?.focus();
+      });
+      box.append(h("label", { class: "opt" + (on ? " sel" : ""), for: `o-${q.id}-${oid}` }, inp, h("span", { text: o.t })));
+    });
+  };
+  draw(); body.append(box);
+}
+
+async function finish() {
+  const sec = Math.round((Date.now() - S.start) / 1000);
+  let sc = 0; const wrong = [];
+  const MAX = S.qs.reduce((s, q) => s + qMax(q), 0);
+  S.qs.forEach(q => { const p = score(q, S.ans[q.id]); sc += p; if (p < qMax(q)) wrong.push(q.id); });
+  const pct = Math.round(sc / MAX * 100);
+  const run = { id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: new Date().toISOString(), fio: S.fio, unit: S.unit, pos: S.pos, prof: S.prof, score: sc, max: MAX, pct, passed: pct >= PASS_PCT, sec, asked: S.qs.map(q => q.id), wrong, src: "онлайн" };
+  const done = S; S = null;
+  const v = $("#view-test"); v.replaceChildren();
+  const saveBox = h("div", { class: "status", text: "Передаём результат руководителю…" });
+  const passed = run.passed;
+  v.append(h("div", { class: "card narrow" },
+    h("div", { class: "score-big" },
+      h("div", { class: "pct", text: pct + "%" }),
+      h("div", null, h("div", { class: "verdict " + (passed ? "ok" : "bad"), text: passed ? "Зачёт" : "Незачёт" }),
+        h("div", { class: "muted" }, `${sc} из ${MAX} баллов · время ${fmtTime(sec)} · ${done.fio}`))),
+    h("div", { style: "margin-top:14px" }, saveBox)));
+  const rv = h("div", { class: "review" });
+  done.qs.forEach((q, n) => {
+    const p = score(q, done.ans[q.id]), ok = p === qMax(q);
+    rv.append(h("div", { class: "rv" + (ok ? " ok" : "") },
+      h("h3", null, `${n + 1}. ${q.topic} `, h("span", { class: "chip " + (ok ? "ok" : "bad"), text: q.type === "scenario" ? `${p} из ${qMax(q)}` : (ok ? "верно" : "ошибка") })),
+      !ok ? h("p", null, h("b", null, "Ваш ответ: "), fmtAnswer(q, done.ans[q.id])) : null,
+      !ok ? h("p", null, h("b", null, "Правильно: "), fmtCorrect(q)) : null,
+      h("p", { text: q.explain }),
+      h("div", { class: "ref", text: "Правила безопасности, " + q.ref })));
+  });
+  v.append(h("div", { class: "card narrow" }, h("h2", { style: "font-size:20px;margin-bottom:12px" }, "Разбор ответов"), rv,
+    h("div", { class: "row", style: "margin-top:16px" }, h("button", { class: "btn ghost", type: "button", onclick: viewStart }, "Пройти ещё раз"))));
+  window.scrollTo({ top: 0 });
+
+  const ok = await saveRun(run);
+  if (ok) { saveBox.className = "status ok"; saveBox.textContent = "Результат передан руководителю."; }
+  else {
+    const code = "ОПЧС1:" + b64e(JSON.stringify(run));
+    const copyBtn = h("button", { class: "btn sm", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(code); copyBtn.textContent = "Скопировано"; } catch (e) { copyBtn.textContent = "Выделите код и скопируйте вручную"; } } }, "Скопировать код");
+    saveBox.className = "status warn";
+    saveBox.replaceChildren(h("div", { style: "margin-bottom:8px" }, B.kind === "local" ? "Отправьте этот код руководителю: так он получит ваш результат." : "Результат не удалось передать автоматически. Скопируйте код и отправьте его руководителю (почтой или в мессенджере):"),
+      h("div", { class: "codebox", text: code }),
+      h("div", { class: "row", style: "margin-top:8px" }, copyBtn,
+        h("a", { class: "btn sm ghost", href: "https://t.me/share/url?url=" + encodeURIComponent(location.href.split("#")[0]) + "&text=" + encodeURIComponent("Результат теста по Правилам безопасности, " + run.fio + ": " + code), target: "_blank", rel: "noopener" }, "Отправить в Telegram"),
+        h("a", { class: "btn sm ghost", href: "mailto:?subject=" + encodeURIComponent("Результат теста: " + run.fio) + "&body=" + encodeURIComponent(code) }, "Отправить по почте")));
+  }
+}
+
+/* ===== Панель руководителя ===== */
+const L = { runs: [], loaded: false, note: "", unit: "", pos: "", q: "", key: "" };
+function cleanRun(r, acc) {
+  if (!r || typeof r !== "object") return null;
+  const max = Number(r.max) || 20, score = Math.max(0, Math.min(max, Number(r.score) || 0));
+  return { id: String(r.id || ""), at: String(r.at || ""), fio: String(r.fio || "").slice(0, 120), unit: String(r.unit || "").slice(0, 120), pos: String(r.pos || "").slice(0, 80),
+    score, max, pct: Math.max(0, Math.min(100, Math.round(Number(r.pct) || score / max * 100))), passed: false,
+    sec: Number(r.sec) || 0, prof: String(r.prof || ""), asked: Array.isArray(r.asked) ? r.asked.map(String) : (typeof r.asked === "string" && r.asked ? r.asked.split(",") : V1_IDS), wrong: Array.isArray(r.wrong) ? r.wrong.map(String) : String(r.wrong || "").split(",").filter(Boolean), src: String(r.src || ""), acc: acc || "" };
+}
+let leaderTimer = null, leaderSubscribed = false;
+function subscribeLeader() {
+  if (leaderSubscribed) return; leaderSubscribed = true;
+  L.note = "Загрузка результатов…";
+  leaderTimer = setTimeout(() => { L.note = "Журнал результатов пока недоступен, данные могут быть неполными."; if (!$("#view-lead").classList.contains("hidden")) viewLeader(); }, 10000);
+  B.db.collection("results").onSnapshot(snap => {
+    const all = [];
+    snap.docs.forEach(d => { const data = d.data() || {}; (Array.isArray(data.runs) ? data.runs : []).forEach(r => { const c = cleanRun(r, d.id); if (c) all.push(c); }); });
+    const seen = new Set(); L.runs = all.filter(r => !seen.has(r.id) && seen.add(r.id));
+    L.loaded = true;
+    if (!snap.metadata.fromCache) { clearTimeout(leaderTimer); L.note = ""; }
+    if (!$("#view-lead").classList.contains("hidden")) viewLeader();
+  }, err => { clearTimeout(leaderTimer); L.note = "Не удалось загрузить результаты (" + (err && err.code || "ошибка") + "). Обновите страницу позже."; viewLeader(); });
+}
+async function loadSheets() {
+  L.note = "Загрузка…"; viewLeader();
+  try {
+    const res = await fetch(SHEETS_URL + "?action=list&key=" + encodeURIComponent(L.key));
+    const j = await res.json();
+    if (!j.ok) { L.note = j.error === "key" ? "Неверный ключ руководителя." : "Ошибка журнала: " + j.error; L.loaded = false; }
+    else { L.runs = (j.runs || []).map(r => cleanRun(r)).filter(Boolean); L.loaded = true; L.note = ""; }
+  } catch (e) { L.note = "Нет связи с журналом. Проверьте адрес веб-приложения."; }
+  viewLeader();
+}
+
+function aggregate(runs) {
+  const people = new Map();
+  runs.forEach(r => {
+    const k = norm(r.fio) + "|" + norm(r.unit);
+    let p = people.get(k);
+    if (!p) { p = { fio: r.fio, unit: r.unit, pos: r.pos, runs: [] }; people.set(k, p); }
+    p.runs.push(r);
+  });
+  const list = [...people.values()].map(p => {
+    p.runs.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    const last = p.runs[p.runs.length - 1];
+    const best = p.runs.slice().sort((a, b) => b.pct - a.pct || a.sec - b.sec)[0];
+    return { ...p, pos: last.pos, unit: last.unit, last, best, avg: Math.round(p.runs.reduce((s, r) => s + r.pct, 0) / p.runs.length) };
+  });
+  list.sort((a, b) => b.best.pct - a.best.pct || a.best.sec - b.best.sec || a.fio.localeCompare(b.fio, "ru"));
+  return list;
+}
+
+function viewLeader() {
+  const v = $("#view-lead"); v.replaceChildren();
+  if (B.kind === "sheets" && !L.loaded) {
+    const key = h("input", { type: "password", id: "lead-key", value: L.key, autocomplete: "off" });
+    v.append(h("div", { class: "card narrow" }, h("h2", { style: "font-size:22px;margin-bottom:10px" }, "Вход руководителя"),
+      h("label", { class: "f", for: "lead-key" }, "Ключ руководителя (задаётся в скрипте Google Таблицы)", key),
+      h("div", { class: "row", style: "margin-top:12px" }, h("button", { class: "btn", type: "button", onclick: () => { L.key = key.value.trim(); loadSheets(); } }, "Открыть рейтинг"), h("span", { class: "hint", text: L.note }))));
+    return;
+  }
+  const units = [...new Set(L.runs.map(r => r.unit))].sort((a, b) => a.localeCompare(b, "ru"));
+  const poss = [...new Set(L.runs.map(r => r.pos))].sort((a, b) => a.localeCompare(b, "ru"));
+  const filtered = L.runs.filter(r => (!L.unit || r.unit === L.unit) && (!L.pos || r.pos === L.pos));
+  let people = aggregate(filtered);
+  const qn = norm(L.q); const shown = qn ? people.filter(p => norm(p.fio).includes(qn)) : people;
+
+  const passedCnt = people.filter(p => p.best.pct >= PASS_PCT).length;
+  const avg = people.length ? Math.round(people.reduce((s, p) => s + p.best.pct, 0) / people.length) : 0;
+  v.append(h("div", { class: "row", style: "justify-content:space-between" },
+    h("h2", { style: "font-size:26px" }, "Рейтинг работников"),
+    h("div", { class: "row" },
+      h("button", { class: "btn ghost sm", type: "button", onclick: e => copyTsv(people, e.currentTarget) }, "Копировать для Excel"),
+      (B.dl || B.kind !== "claude") ? h("button", { class: "btn ghost sm", type: "button", onclick: e => downloadCsv(people, filtered, e.currentTarget) }, "Скачать CSV") : null,
+      B.kind === "sheets" ? h("button", { class: "btn ghost sm", type: "button", onclick: loadSheets }, "Обновить") : null)));
+  if (L.note) v.append(h("div", { class: "status warn", text: L.note }));
+  v.append(h("div", { class: "tiles" },
+    [[people.length, "работников прошли тест"], [filtered.length, "попыток всего"], [avg + "%", "средний лучший результат"], [people.length ? Math.round(passedCnt / people.length * 100) + "%" : "—", `получили зачёт (≥ ${PASS_PCT}%)`]]
+      .map(([b, s]) => h("div", { class: "tile" }, h("b", { text: b }), h("span", { text: s })))));
+
+  const fq = h("input", { type: "text", id: "f-q", placeholder: "Поиск по ФИО", value: L.q, oninput: e => { L.q = e.target.value; clearTimeout(fq._t); fq._t = setTimeout(() => { viewLeader(); const el = $("#f-q"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 250); } });
+  const fu = h("select", { id: "f-unit", "aria-label": "Подразделение", onchange: e => { L.unit = e.target.value; viewLeader(); } }, h("option", { value: "", text: "Все подразделения" }), units.map(u => h("option", { value: u, text: u })));
+  fu.value = L.unit;
+  const fp = h("select", { id: "f-pos", "aria-label": "Должность", onchange: e => { L.pos = e.target.value; viewLeader(); } }, h("option", { value: "", text: "Все должности" }), poss.map(u => h("option", { value: u, text: u })));
+  fp.value = L.pos;
+
+  const tb = h("tbody");
+  if (!L.loaded && !L.runs.length) tb.append(h("tr", null, h("td", { colspan: 8, class: "muted", text: "Загрузка…" })));
+  else if (!shown.length) tb.append(h("tr", null, h("td", { colspan: 8, class: "muted", text: L.runs.length ? "Никого не найдено по выбранным условиям." : "Пока никто не прошёл тест. Отправьте работникам ссылку на эту страницу." })));
+  shown.forEach(p => {
+    const place = people.indexOf(p) + 1, ok = p.best.pct >= PASS_PCT;
+    tb.append(h("tr", { class: place <= 3 ? "top3" : "" },
+      h("td", { class: "num", text: place }),
+      h("td", null, h("b", { text: p.fio }), h("div", { class: "small muted", text: p.pos })),
+      h("td", { text: p.unit }),
+      h("td", { class: "num" }, h("b", { text: p.best.pct + "%" }), h("div", { class: "bar", style: "margin-top:4px" }, h("i", { style: `width:${p.best.pct}%` }))),
+      h("td", { class: "num", text: fmtTime(p.best.sec) }),
+      h("td", { class: "num", text: p.runs.length }),
+      h("td", { class: "num" }, p.last.pct + "%", h("div", { class: "small muted", text: fmtDate(p.last.at) })),
+      h("td", null, h("span", { class: "chip " + (ok ? "ok" : "bad"), text: ok ? "зачёт" : "незачёт" }))));
+  });
+  v.append(h("div", { class: "card" },
+    h("div", { class: "filters", style: "margin-bottom:12px" }, fq, fu, fp),
+    h("div", { class: "tbl-wrap" }, h("table", null,
+      h("thead", null, h("tr", null, ["Место", "Работник", "Подразделение", "Лучший результат", "Время", "Попыток", "Последняя попытка", "Статус"].map((t, i) => h("th", { class: [0, 3, 4, 5, 6].includes(i) ? "num" : "", text: t })))), tb)),
+    h("p", { class: "hint", style: "margin:10px 0 0" }, "Место определяется по лучшей попытке; при равном результате выше тот, кто ответил быстрее.")));
+
+  // Слабые места: по последней попытке каждого работника
+  const lastRuns = people.map(p => p.last);
+  const weak = BANK_LIST.map(q => { const asked = lastRuns.filter(r => r.asked.includes(q.id)); return { q, k: asked.length, n: asked.filter(r => r.wrong.includes(q.id)).length }; })
+    .filter(w => w.k > 0).sort((a, b) => b.n / b.k - a.n / a.k || b.k - a.k);
+  const wbox = h("div", { class: "weak" });
+  if (!lastRuns.length) wbox.append(h("p", { class: "muted", text: "Появится после первых результатов." }));
+  const clean = weak.filter(w => w.n === 0).length;
+  if (lastRuns.length && clean === weak.length) wbox.append(h("p", { class: "muted", text: "Ошибок в последних попытках нет." }));
+  if (lastRuns.length && clean) wbox.append(h("p", { class: "muted small", style: "margin:0;order:99", text: `Ещё ${clean} заданий из встречавшихся решены без ошибок.` }));
+  if (lastRuns.length) weak.filter(w => w.n > 0).forEach(({ q, n, k }) => {
+    const pc = Math.round(n / k * 100);
+    wbox.append(h("div", { class: "weak-row" }, h("div", null, h("b", { text: q.topic }), h("div", { class: "small muted", text: `${q.ref} · ${BLOCKS[q.block].short} · ошиблись ${n} из ${k}` })),
+      h("div", { class: "bar" }, h("i", { style: `width:${pc}%` })), h("div", { class: "num", style: "text-align:right;font-variant-numeric:tabular-nums", text: pc + "%" })));
+  });
+  v.append(h("div", { class: "card" }, h("h2", { style: "font-size:20px;margin-bottom:4px" }, "Слабые места"),
+    h("p", { class: "muted small", style: "margin:0 0 14px" }, "Доля ошибок среди работников, которым задание попалось в последней попытке. Темы с высоким процентом стоит разобрать на занятиях."), wbox));
+
+  // Импорт кода
+  const ta = h("textarea", { id: "imp", placeholder: "ОПЧС1:…" });
+  const msg = h("span", { class: "hint", role: "status", id: "imp-msg" });
+  v.append(h("div", { class: "card" }, h("h2", { style: "font-size:20px;margin-bottom:4px" }, "Добавить результат по коду"),
+    h("p", { class: "muted small", style: "margin:0 0 10px" }, B.kind === "local" ? "Вставьте коды, присланные работниками. Можно вставить сразу несколько сообщений целиком: коды найдутся сами." : "Если результат работника не передался автоматически, он получает код. Вставьте один или несколько кодов (каждый с новой строки)."),
+    h("label", { class: "sr", for: "imp" }, "Коды результатов"), ta,
+    h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn sm", type: "button", onclick: async () => {
+      const codes = ta.value.split(/\s+/).filter(s => s.startsWith("ОПЧС1:"));
+      if (!codes.length) { msg.textContent = "Код не распознан: он должен начинаться с «ОПЧС1:»."; return; }
+      let added = 0, bad = 0;
+      for (const c of codes) {
+        try { const r = cleanRun(JSON.parse(b64d(c.slice(6)))); if (!r || !r.fio) { bad++; continue; } r.src = "код"; if (L.runs.some(x => x.id === r.id)) continue; if (B.kind === "local") { L.runs.push(r); added++; } else if (await saveRun(r)) { added++; if (B.kind === "sheets") L.runs.push(r); } else bad++; }
+        catch (e) { bad++; }
+      }
+      msg.textContent = `Добавлено: ${added}` + (bad ? `, не удалось: ${bad}` : "");
+      if (B.kind === "local" && added && !saveLocal()) msg.textContent += ". Внимание: браузер не даёт сохранить данные, скачайте CSV.";
+      if (added) { ta.value = ""; if (B.kind !== "claude") { viewLeader(); const m = $("#imp-msg"); if (m) m.textContent = `Добавлено: ${added}` + (bad ? `, не удалось: ${bad}` : ""); } }
+    } }, "Добавить"), msg)));
+  if (B.kind === "local") {
+    const fin = h("input", { type: "file", accept: ".json,application/json", id: "restore", class: "sr", onchange: async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const arr = JSON.parse(await f.text()); let n = 0; (Array.isArray(arr) ? arr : []).forEach(x => { const r = cleanRun(x); if (r && r.fio && !L.runs.some(y => y.id === r.id)) { L.runs.push(r); n++; } }); saveLocal(); viewLeader(); $("#bk-msg").textContent = "Восстановлено результатов: " + n; }
+      catch (err) { $("#bk-msg").textContent = "Файл не распознан."; }
+    } });
+    v.append(h("div", { class: "card" }, h("h2", { style: "font-size:20px;margin-bottom:4px" }, "Хранение результатов"),
+      h("p", { class: "muted small", style: "margin:0 0 10px" }, "Результаты хранятся только в этом браузере на этом компьютере. Регулярно сохраняйте копию: она нужна, чтобы перенести рейтинг на другой компьютер или восстановить его после очистки браузера."),
+      h("div", { class: "row" },
+        h("button", { class: "btn ghost sm", type: "button", onclick: () => fileDownload("rezultaty-testa-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(L.runs), "application/json") }, "Сохранить копию"),
+        h("label", { class: "btn ghost sm", for: "restore" }, "Восстановить из копии"), fin,
+        h("span", { class: "hint", id: "bk-msg", role: "status" }))));
+  }
+}
+
+function tableRows(people) {
+  return people.map((p, i) => [i + 1, p.fio, p.unit, p.pos, p.best.pct, p.best.score + "/" + p.best.max, fmtTime(p.best.sec), p.runs.length, p.last.pct, fmtDate(p.last.at), p.best.pct >= PASS_PCT ? "зачёт" : "незачёт"]);
+}
+const HEAD = ["Место", "ФИО", "Подразделение", "Должность", "Лучший %", "Баллы", "Время", "Попыток", "Последний %", "Последняя попытка", "Статус"];
+async function copyTsv(people, btn) {
+  const txt = [HEAD].concat(tableRows(people)).map(r => r.map(c => String(c).replace(/[\t\n]/g, " ")).join("\t")).join("\n");
+  try { await navigator.clipboard.writeText(txt); btn.textContent = "Скопировано"; } catch (e) { btn.textContent = "Копирование недоступно"; }
+  setTimeout(() => btn.textContent = "Копировать для Excel", 2500);
+}
+async function downloadCsv(people, runs, btn) {
+  const esc = c => { let s = String(c); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rating = [HEAD].concat(tableRows(people)).map(r => r.map(esc).join(";")).join("\r\n");
+  const det = [["Дата", "ФИО", "Подразделение", "Должность", "Баллы", "Макс", "Процент", "Время", "Ошибки в заданиях", "Источник"]]
+    .concat(runs.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).map(r => [fmtDate(r.at), r.fio, r.unit, r.pos, r.score, r.max, r.pct, fmtTime(r.sec), r.wrong.map(id => BANK[id] ? BANK[id].topic : id).join("; "), r.src]))
+    .map(r => r.map(esc).join(";")).join("\r\n");
+  const data = "﻿" + "Рейтинг\r\n" + rating + "\r\n\r\nВсе попытки\r\n" + det;
+  const filename = "rejting-pravila-bezopasnosti-" + new Date().toISOString().slice(0, 10) + ".csv";
+  try {
+    if (B.dl) { await B.dl.save({ filename, data }); }
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" })); a.download = filename; document.body.append(a); a.click(); a.remove(); }
+  } catch (e) { btn.textContent = "Скачивание отменено"; setTimeout(() => btn.textContent = "Скачать CSV", 2500); }
+}
+
+/* ===== Вкладки ===== */
+function showTab(which) {
+  const lead = which === "lead";
+  $("#tab-test").setAttribute("aria-selected", String(!lead));
+  $("#tab-lead").setAttribute("aria-selected", String(lead));
+  $("#view-test").classList.toggle("hidden", lead);
+  $("#view-lead").classList.toggle("hidden", !lead);
+  if (lead) viewLeader();
+}
+$("#tab-test").addEventListener("click", () => showTab("test"));
+$("#tab-lead").addEventListener("click", () => showTab("lead"));
+
+viewStart();
+initBackend();
+</script>
+</body>
+</html>
