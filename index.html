@@ -1201,6 +1201,34 @@ function fmtDate(iso) { const d = new Date(iso); return isNaN(d) ? "—" : d.toL
 function sameSet(a, b) { a = [...new Set(a || [])].sort(); b = [...new Set(b || [])].sort(); return a.length === b.length && a.every((x, i) => x === b[i]); }
 function b64e(s) { const bytes = new TextEncoder().encode(s); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); }
 function b64d(s) { const bin = atob(s); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+/* Код результата: «ОПЧС2:» + base64url без «=», чтобы мессенджеры и почта его не портили. Старые коды «ОПЧС1:» тоже читаются. */
+function makeCode(run) { return "ОПЧС2:" + b64e(JSON.stringify(run)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function decodeBody(body) {
+  let b = body.replace(/-/g, "+").replace(/_/g, "/").replace(/=+$/, "");
+  if (b.length % 4 === 1) return null;
+  b += "===".slice((b.length + 3) % 4);
+  const r = cleanRun(JSON.parse(b64d(b)));
+  return r && r.fio && r.id ? r : null;
+}
+/* Находит коды в любом тексте: с переносами строк, пробелами, кавычками, точками и пояснениями вокруг. */
+function extractRuns(text) {
+  text = String(text || "").replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, "");
+  const marks = [...text.matchAll(/[ОO]\s?П\s?Ч\s?[СC]\s?([12])\s*[:：]/gi)];
+  const found = [], failed = [];
+  marks.forEach((m, i) => {
+    const chunk = text.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : text.length);
+    const tokens = chunk.match(/[A-Za-z0-9+/=_\-]+/g) || [];
+    let run = null;
+    for (let k = tokens.length; k >= 1 && !run; k--) {
+      for (const glue of ["", "+"]) {
+        try { run = decodeBody(tokens.slice(0, k).join(glue)); } catch (e) { run = null; }
+        if (run) break;
+      }
+    }
+    if (run) found.push(run); else failed.push(i + 1);
+  });
+  return { found, failed, marks: marks.length };
+}
 
 /* ===== Оценивание ===== */
 function qMax(q) { return q.type === "scenario" ? q.steps.length : 1; }
@@ -1574,7 +1602,7 @@ async function finish() {
   const pct = Math.round(sc / MAX * 100);
   const run = { id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: new Date().toISOString(), fio: S.fio, unit: S.unit, pos: S.pos, prof: S.prof, score: sc, max: MAX, pct, passed: pct >= PASS_PCT, sec, asked: S.qs.map(q => q.id), wrong, src: "онлайн" };
   const done = S; S = null;
-  const code = "ОПЧС1:" + b64e(JSON.stringify(run));
+  const code = makeCode(run);
   setAttempt(norm(run.fio), { state: "done", fio: run.fio, at: run.at, pct, code });
   const v = $("#view-test"); v.replaceChildren();
   const saveBox = h("div", { class: "status", text: "Передаём результат руководителю…" });
@@ -1735,19 +1763,30 @@ function viewLeader() {
   const ta = h("textarea", { id: "imp", placeholder: "ОПЧС1:…" });
   const msg = h("span", { class: "hint", role: "status", id: "imp-msg" });
   v.append(h("div", { class: "card" }, h("h2", { style: "font-size:20px;margin-bottom:4px" }, "Добавить результат по коду"),
-    h("p", { class: "muted small", style: "margin:0 0 10px" }, B.kind === "local" ? "Вставьте коды, присланные работниками. Можно вставить сразу несколько сообщений целиком: коды найдутся сами." : "Если результат работника не передался автоматически, он получает код. Вставьте один или несколько кодов (каждый с новой строки)."),
+    h("p", { class: "muted small", style: "margin:0 0 10px" }, B.kind === "local" ? "Вставьте сообщения работников с кодами. Можно сразу несколько, целиком, с любым текстом вокруг: переносы строк, кавычки и точки не мешают." : "Если результат работника не передался автоматически, он получает код. Вставьте один или несколько кодов (каждый с новой строки)."),
     h("label", { class: "sr", for: "imp" }, "Коды результатов"), ta,
     h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn sm", type: "button", onclick: async () => {
-      const codes = ta.value.split(/\s+/).filter(s => s.startsWith("ОПЧС1:"));
-      if (!codes.length) { msg.textContent = "Код не распознан: он должен начинаться с «ОПЧС1:»."; return; }
-      let added = 0, bad = 0;
-      for (const c of codes) {
-        try { const r = cleanRun(JSON.parse(b64d(c.slice(6)))); if (!r || !r.fio) { bad++; continue; } r.src = "код"; if (L.runs.some(x => x.id === r.id)) continue; if (B.kind === "local") { L.runs.push(r); added++; } else if (await saveRun(r)) { added++; if (B.kind === "sheets") L.runs.push(r); } else bad++; }
-        catch (e) { bad++; }
+      const original = ta.value;
+      const { found, failed, marks } = extractRuns(original);
+      if (!marks) { msg.textContent = "Код не найден. Код результата начинается с «ОПЧС» и цифры, например «ОПЧС2:». Вставьте сообщение работника целиком."; return; }
+      const names = [], dups = []; let bad = failed.length;
+      for (const r of found) {
+        r.src = "код";
+        if (L.runs.some(x => x.id === r.id)) { dups.push(r.fio); continue; }
+        if (B.kind === "local") { L.runs.push(r); names.push(r.fio); }
+        else if (await saveRun(r)) { names.push(r.fio); if (B.kind === "sheets") L.runs.push(r); }
+        else bad++;
       }
-      msg.textContent = `Добавлено: ${added}` + (bad ? `, не удалось: ${bad}` : "");
-      if (B.kind === "local" && added && !saveLocal()) msg.textContent += ". Внимание: браузер не даёт сохранить данные, скачайте CSV.";
-      if (added) { ta.value = ""; if (B.kind !== "claude") { viewLeader(); const m = $("#imp-msg"); if (m) m.textContent = `Добавлено: ${added}` + (bad ? `, не удалось: ${bad}` : ""); } }
+      const parts = [];
+      if (names.length) parts.push(`Добавлено: ${names.length} (${names.join(", ")})`);
+      if (dups.length) parts.push(`уже были в рейтинге: ${dups.join(", ")}`);
+      if (bad) parts.push(`не удалось прочитать: ${bad}. Код повреждён или обрезан: попросите работника открыть тест снова, ввести свои ФИО и прислать код ещё раз кнопкой «Скопировать код» или «Отправить в Telegram»`);
+      if (!parts.length) parts.push("Ничего не добавлено.");
+      let text = parts.join("; ") + ".";
+      if (B.kind === "local" && names.length && !saveLocal()) text += " Внимание: браузер не даёт сохранить данные, скачайте CSV.";
+      if (names.length && B.kind !== "claude") { viewLeader(); }
+      { const t = $("#imp"); if (t) t.value = names.length && !bad ? "" : original; }
+      const m = $("#imp-msg") || msg; m.textContent = text;
     } }, "Добавить"), msg)));
   if (B.kind === "local") {
     const fin = h("input", { type: "file", accept: ".json,application/json", id: "restore", class: "sr", onchange: async e => {
