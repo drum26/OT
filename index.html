@@ -1346,11 +1346,36 @@ async function saveRun(run) {
     }
     return false;
   }
-  if (B.kind === "sheets") {
-    try {
-      const res = await fetch(SHEETS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save", run }) });
-      const j = await res.json(); return !!j.ok;
-    } catch (e) { return false; }
+  if (B.kind === "sheets") return saveToSheets(run);
+  return false;
+}
+
+/* ===== Google Таблица ===== */
+function explainHtml(txt) {
+  if (/accounts\.google|ServiceLogin|signin|Вход|Sign in/i.test(txt)) return "скрипт требует входа в Google: в развертывании для «У кого есть доступ» должно быть выбрано «Все»";
+  if (/doPost|doGet/.test(txt)) return "в опубликованной версии скрипта нет нужной функции: опубликуйте новую версию (Управление развертываниями → Версия: Новая версия)";
+  return "скрипт вернул страницу вместо данных: " + txt.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+}
+async function sheetsCheck(fio) {
+  const res = await fetch(SHEETS_URL + "?action=check&fio=" + encodeURIComponent(fio) + "&t=" + Date.now());
+  const txt = await res.text();
+  try { return JSON.parse(txt); } catch (e) { throw new Error(explainHtml(txt)); }
+}
+async function saveToSheets(run) {
+  const body = JSON.stringify({ action: "save", run });
+  B.saveError = "";
+  try {
+    const res = await fetch(SHEETS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+    const txt = await res.text();
+    try { const j = JSON.parse(txt); if (j.ok) return true; B.saveError = "ошибка скрипта: " + (j.error || "неизвестная"); return false; }
+    catch (e) { B.saveError = explainHtml(txt); return false; }
+  } catch (e) { /* ответ не прочитался: отправим ещё раз без чтения ответа и проверим запись по таблице */ }
+  try { await fetch(SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); }
+  catch (e) { B.saveError = "нет связи с script.google.com (сайт Google недоступен с этого компьютера или из этой сети)"; return false; }
+  for (let k = 0; k < 4; k++) {
+    await new Promise(r => setTimeout(r, 1500 + k * 1000));
+    try { const j = await sheetsCheck(run.fio); if (j && j.exists) return true; B.saveError = "запись в таблице не появилась: проверьте, что опубликована последняя версия скрипта"; }
+    catch (e) { B.saveError = e && e.message && !/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? e.message : "браузер не получил ответ от скрипта: проверьте, что в развертывании для «У кого есть доступ» выбрано «Все»"; }
   }
   return false;
 }
@@ -1419,8 +1444,7 @@ async function remoteDone(fio) {
       return r ? { at: r.at, pct: r.pct } : null;
     }
     if (B.kind === "sheets") {
-      const res = await fetch(SHEETS_URL + "?action=check&fio=" + encodeURIComponent(fio));
-      const j = await res.json();
+      const j = await sheetsCheck(fio);
       return j && j.exists ? { at: j.at, pct: j.pct } : null;
     }
   } catch (e) { /* нет связи: проверка на стороне руководителя */ }
@@ -1631,6 +1655,7 @@ async function finish() {
   else {
     saveBox.className = "status warn";
     saveBox.replaceChildren(h("div", { style: "margin-bottom:8px" }, B.kind === "local" ? "Отправьте этот код руководителю: так он получит ваш результат." : "Результат не удалось передать автоматически. Скопируйте код и отправьте его руководителю (почтой или в мессенджере):"),
+      B.kind === "sheets" && B.saveError ? h("div", { class: "small", style: "margin-bottom:8px;opacity:.85" }, "Техническая причина для руководителя: " + B.saveError) : null,
       ...codeBlock(run, code));
   }
 }
@@ -1771,23 +1796,24 @@ function viewLeader() {
       const original = ta.value;
       const { found, failed, marks } = extractRuns(original);
       if (!marks) { msg.textContent = "Код не найден. Код результата начинается с «ОПЧС» и цифры, например «ОПЧС2:». Вставьте сообщение работника целиком."; return; }
-      const names = [], dups = []; let bad = failed.length;
+      const names = [], dups = []; let bad = failed.length, saveFail = 0;
       for (const r of found) {
         r.src = "код";
         if (L.runs.some(x => x.id === r.id)) { dups.push(r.fio); continue; }
         if (B.kind === "local") { L.runs.push(r); names.push(r.fio); }
         else if (await saveRun(r)) { names.push(r.fio); if (B.kind === "sheets") L.runs.push(r); }
-        else bad++;
+        else saveFail++;
       }
       const parts = [];
       if (names.length) parts.push(`Добавлено: ${names.length} (${names.join(", ")})`);
       if (dups.length) parts.push(`уже были в рейтинге: ${dups.join(", ")}`);
       if (bad) parts.push(`не удалось прочитать: ${bad}. Код повреждён или обрезан: попросите работника открыть тест снова, ввести свои ФИО и прислать код ещё раз кнопкой «Скопировать код» или «Отправить в Telegram»`);
+      if (saveFail) parts.push(`не удалось записать в Google Таблицу: ${saveFail}` + (B.saveError ? ` (${B.saveError})` : ""));
       if (!parts.length) parts.push("Ничего не добавлено.");
       let text = parts.join("; ") + ".";
       if (B.kind === "local" && names.length && !saveLocal()) text += " Внимание: браузер не даёт сохранить данные, скачайте CSV.";
       if (names.length && B.kind !== "claude") { viewLeader(); }
-      { const t = $("#imp"); if (t) t.value = names.length && !bad ? "" : original; }
+      { const t = $("#imp"); if (t) t.value = names.length && !bad && !saveFail ? "" : original; }
       const m = $("#imp-msg") || msg; m.textContent = text;
     } }, "Добавить"), msg)));
   if (B.kind === "sheets") {
