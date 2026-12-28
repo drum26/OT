@@ -217,7 +217,7 @@ tr.top3 td:first-child { color: var(--accent); font-weight: 700; }
 /* ===== Настройка для размещения вне Claude =====
    Вставьте сюда адрес веб-приложения Google Apps Script (см. инструкцию),
    чтобы результаты уходили в Google Таблицу руководителя. */
-const SHEETS_URL = "";
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbyIJOc_aX4dnxI1gCtyiRhSM1CkdBCqn9rQElVc6-4bZfBLFcm3iY49idous-TcnnWTLA/exec";
 const PASS_PCT = 80;
 
 /* ===== Рисунки ===== */
@@ -1302,7 +1302,7 @@ async function initBackend() {
     } catch (e) { /* остаёмся без хранилища */ }
   }
   const inClaude = !!(window.claude && typeof window.claude.use === "function");
-  if (B.kind === "none" && SHEETS_URL && !inClaude) { B.kind = "sheets"; B.leader = true; }
+  if (B.kind === "none" && SHEETS_URL && !inClaude) { B.kind = "sheets"; B.leader = location.hash === "#leader"; }
   if (B.kind === "none" && !inClaude) { B.kind = "local"; B.leader = location.hash === "#leader"; loadLocal(); }
   B.ready = true;
   $("#tab-lead").classList.toggle("hidden", !B.leader);
@@ -1311,7 +1311,7 @@ async function initBackend() {
   if (B.leader && B.kind === "claude") subscribeLeader();
 }
 window.addEventListener("hashchange", () => {
-  if (B.kind === "local" && location.hash === "#leader") { B.leader = true; $("#tab-lead").classList.remove("hidden"); showTab("lead"); }
+  if ((B.kind === "local" || B.kind === "sheets") && location.hash === "#leader") { B.leader = true; $("#tab-lead").classList.remove("hidden"); showTab("lead"); }
 });
 const LS_KEY = "opchs-leader-runs";
 function loadLocal() { try { L.runs = JSON.parse(localStorage.getItem(LS_KEY) || "[]").map(r => cleanRun(r)).filter(Boolean); } catch (e) { L.runs = []; } L.loaded = true; }
@@ -1664,7 +1664,7 @@ async function loadSheets() {
     const res = await fetch(SHEETS_URL + "?action=list&key=" + encodeURIComponent(L.key));
     const j = await res.json();
     if (!j.ok) { L.note = j.error === "key" ? "Неверный ключ руководителя." : "Ошибка журнала: " + j.error; L.loaded = false; }
-    else { L.runs = (j.runs || []).map(r => cleanRun(r)).filter(Boolean); L.loaded = true; L.note = ""; }
+    else { L.runs = (j.runs || []).map(r => cleanRun(r)).filter(Boolean); L.loaded = true; L.note = ""; try { sessionStorage.setItem("opchs-leader-key", L.key); } catch (e) {} }
   } catch (e) { L.note = "Нет связи с журналом. Проверьте адрес веб-приложения."; }
   viewLeader();
 }
@@ -1689,7 +1689,9 @@ function aggregate(runs) {
 function viewLeader() {
   const v = $("#view-lead"); v.replaceChildren();
   if (B.kind === "sheets" && !L.loaded) {
-    const key = h("input", { type: "password", id: "lead-key", value: L.key, autocomplete: "off" });
+    if (!L.key) { try { L.key = sessionStorage.getItem("opchs-leader-key") || ""; } catch (e) {} }
+    const key = h("input", { type: "password", id: "lead-key", value: L.key, autocomplete: "off",
+      onkeydown: e => { if (e.key === "Enter") { L.key = key.value.trim(); loadSheets(); } } });
     v.append(h("div", { class: "card narrow" }, h("h2", { style: "font-size:22px;margin-bottom:10px" }, "Вход руководителя"),
       h("label", { class: "f", for: "lead-key" }, "Ключ руководителя (задаётся в скрипте Google Таблицы)", key),
       h("div", { class: "row", style: "margin-top:12px" }, h("button", { class: "btn", type: "button", onclick: () => { L.key = key.value.trim(); loadSheets(); } }, "Открыть рейтинг"), h("span", { class: "hint", text: L.note }))));
@@ -1788,6 +1790,23 @@ function viewLeader() {
       { const t = $("#imp"); if (t) t.value = names.length && !bad ? "" : original; }
       const m = $("#imp-msg") || msg; m.textContent = text;
     } }, "Добавить"), msg)));
+  if (B.kind === "sheets") {
+    let stored = [];
+    try { stored = JSON.parse(localStorage.getItem(LS_KEY) || "[]").map(r => cleanRun(r)).filter(r => r && r.fio && r.id); } catch (e) { stored = []; }
+    const todo = stored.filter(r => !L.runs.some(x => x.id === r.id));
+    if (todo.length) {
+      const st = h("span", { class: "hint", role: "status" });
+      const btn = h("button", { class: "btn sm", type: "button", onclick: async () => {
+        btn.disabled = true; let ok = 0, fail = 0;
+        for (const r of todo) { st.textContent = `Переносим… ${ok + fail + 1} из ${todo.length}`; if (await saveRun(r)) ok++; else fail++; }
+        st.textContent = `Перенесено: ${ok}` + (fail ? `, не удалось: ${fail} (нажмите кнопку ещё раз)` : "");
+        if (ok) await loadSheets();
+      } }, `Перенести результаты (${todo.length})`);
+      v.append(h("div", { class: "card" }, h("h2", { style: "font-size:20px;margin-bottom:4px" }, "Результаты, собранные кодами раньше"),
+        h("p", { class: "muted small", style: "margin:0 0 10px" }, `В этом браузере сохранено ${todo.length} результатов, которых ещё нет в Google Таблице. Перенесите их, чтобы они попали в общий рейтинг. Копия в браузере при этом не удаляется.`),
+        h("div", { class: "row" }, btn, st)));
+    }
+  }
   if (B.kind === "local") {
     const fin = h("input", { type: "file", accept: ".json,application/json", id: "restore", class: "sr", onchange: async e => {
       const f = e.target.files[0]; if (!f) return;
