@@ -1,6 +1,6 @@
 /* Тест по Инструкции по проверке, испытанию ПТВ, оборудования, устройств, снаряжения и СИЗ
    (приказ МЧС № 199 от 16.06.2022 в редакции приказа от 28.10.2026 № 332).
-   Одинаков для всех должностей: все задания в одном порядке, варианты ответов перемешиваются. */
+   Одинаков для всех должностей: 25 случайных заданий из 52 по всем разделам, варианты ответов перемешиваются. */
 (function () {
 
 /* ---------- Общие элементы рисунков ---------- */
@@ -526,16 +526,42 @@ const BLOCKS = {
   ptv_gpm: { title: "Грузоподъёмные механизмы", short: "ГПМ" }
 };
 
+/* Выборка: PICK заданий из банка, пропорционально по разделам (каждый раздел представлен),
+   не меньше MIN_PICS заданий с рисунками. Порядок — по разделам Инструкции. */
+const PICK = 25, MIN_PICS = 4;
+function buildPtv() {
+  const order = Object.keys(BLOCKS);
+  const by = Object.fromEntries(order.map(b => [b, BANK_LIST.filter(q => q.block === b).map(q => q.id)]));
+  // квоты по методу наибольших остатков, минимум 1 на раздел
+  const raw = order.map(b => ({ b, x: by[b].length * PICK / BANK_LIST.length }));
+  raw.forEach(r => { r.n = Math.max(1, Math.floor(r.x)); });
+  let left = PICK - raw.reduce((s, r) => s + r.n, 0);
+  raw.slice().sort((a, c) => (c.x - Math.floor(c.x)) - (a.x - Math.floor(a.x))).forEach(r => { if (left > 0 && r.n < by[r.b].length) { r.n++; left--; } });
+  const quota = Object.fromEntries(raw.map(r => [r.b, r.n]));
+  let chosen = order.flatMap(b => shuffle(by[b]).slice(0, quota[b]));
+  // добрать задания с рисунками, заменяя задания без рисунка из того же раздела
+  const isPic = id => !!BANK_LIST.find(q => q.id === id).svg;
+  for (const id of shuffle(BANK_LIST.filter(q => q.svg).map(q => q.id))) {
+    if (chosen.filter(isPic).length >= MIN_PICS) break;
+    if (chosen.includes(id)) continue;
+    const blk = BANK_LIST.find(q => q.id === id).block;
+    const out = chosen.find(x => !isPic(x) && BANK_LIST.find(q => q.id === x).block === blk);
+    if (out) chosen = chosen.map(x => x === out ? id : x);
+  }
+  const pos = id => BANK_LIST.findIndex(q => q.id === id);
+  return { prof: "ptv", ids: chosen.sort((a, c) => pos(a) - pos(c)) };
+}
+
 registerTest({
   id: "ptv",
   title: "Проверка и испытание ПТВ, АСОиС, СИЗ",
   refName: R,
-  minutes: 40,
+  minutes: 20,
   doc: "Инструкция по проверке, испытанию пожарно-технического вооружения, оборудования, устройств, снаряжения и СИЗ ОПЧС (приказ МЧС № 199 от 16.06.2022 в редакции приказа № 332 от 28.10.2026)",
-  about: `${BANK_LIST.length} заданий, одинаковых для всех должностей, около 40 минут.`,
-  perAttempt: BANK_LIST.length,
+  about: `${PICK} заданий, выбранных случайно из банка в ${BANK_LIST.length} заданий (из каждого раздела Инструкции), одинаково для всех должностей, около 20 минут.`,
+  perAttempt: PICK,
   bank: BANK_LIST,
   blocks: BLOCKS,
-  build: () => ({ prof: "ptv", ids: BANK_LIST.map(q => q.id) })
+  build: buildPtv
 });
 })();
